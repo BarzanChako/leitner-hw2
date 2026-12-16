@@ -6,10 +6,12 @@ import { ProgressLine } from '../components/ProgressLine';
 import { QuizQuestion } from '../components/quiz/QuizQuestion';
 import { QuizResultView } from '../components/quiz/QuizResultView';
 import { QuizStart } from '../components/quiz/QuizStart';
-import { RequireDeck } from '../components/RequireDeck';
+import { RequireDeck } from './RequireDeck';
 import studyStyles from '../components/study/Study.module.css';
+import { getDeckCards } from '../logic/decks';
 import { getCurrentQuizCardId, getQuizResult, startQuiz, submitAnswer } from '../logic/quiz';
 import type { QuizState } from '../logic/quiz';
+import { useActionError } from '../state/useActionError';
 import { useAppData } from '../state/useAppData';
 import type { Deck } from '../types';
 
@@ -25,12 +27,12 @@ function QuizView({ deck }: { deck: Deck }) {
   const { data } = useAppData();
   const [quiz, setQuiz] = useState<QuizState | null>(null);
   const [showingFeedback, setShowingFeedback] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { error, show, clear } = useActionError();
 
   const start = () => {
     setQuiz(startQuiz(data.cards, deck.id));
     setShowingFeedback(false);
-    setError(null);
+    clear();
   };
 
   const header = (
@@ -41,7 +43,7 @@ function QuizView({ deck }: { deck: Deck }) {
   );
 
   if (quiz === null) {
-    const cardCount = data.cards.filter((c) => c.deckId === deck.id).length;
+    const cardCount = getDeckCards(data.cards, deck.id).length;
     return (
       <>
         {header}
@@ -85,11 +87,8 @@ function QuizView({ deck }: { deck: Deck }) {
           isLast={currentId === null}
           onSubmit={(input) => {
             const next = submitAnswer(quiz, data.cards, card.id, input);
-            if (!next.ok) {
-              setError(next.error);
-              return;
-            }
-            setError(null);
+            show(next);
+            if (!next.ok) return;
             setQuiz(next.value);
             setShowingFeedback(true);
           }}

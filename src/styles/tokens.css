@@ -4,7 +4,8 @@
   --color-bg: #f5f6f8;
   --color-surface: #ffffff;
   --color-text: #1f2430;
-  --color-muted: #6b7280;
+  /* Darkened from #6b7280 so small muted text reaches WCAG AA (4.5:1) on bg and soft tints. */
+  --color-muted: #626977;
   --color-primary: #2f5bd3;
   --color-danger: #c2353b;
 
@@ -13,6 +14,8 @@
   --color-primary-soft: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
   --color-danger-soft: color-mix(in srgb, var(--color-danger) 12%, var(--color-surface));
   --color-on-color: var(--color-surface);
+  --color-primary-hover: color-mix(in srgb, var(--color-primary) 85%, var(--color-text));
+  --color-backdrop: color-mix(in srgb, var(--color-text) 40%, transparent);
 
   /* Spacing scale */
   --space-1: 4px;
@@ -33,7 +36,16 @@
   --line-height: 1.7;
 
   --radius: 8px;
-  --shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+  --radius-pill: 999px;
+
+  /* Shadows use the text color, so no color outside the palette is needed. */
+  --shadow: 0 1px 3px color-mix(in srgb, var(--color-text) 8%, transparent);
+  --shadow-raised: 0 6px 20px color-mix(in srgb, var(--color-text) 8%, transparent);
+  --shadow-dialog: 0 10px 30px color-mix(in srgb, var(--color-text) 20%, transparent);
+
+  --focus-ring: 3px solid var(--color-primary);
+  --focus-offset: 2px;
+
   --content-width: 760px;
   --tap-size: 44px;
 }

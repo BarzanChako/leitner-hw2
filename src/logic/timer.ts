@@ -21,3 +21,8 @@ export function isWarningTime(remainingMs: number): boolean {
 export function isTimeUp(remainingMs: number): boolean {
   return remainingMs <= 0;
 }
+
+/** Share of the card's time that is left, from 1 (start) to 0 (time up); used for the timer bar. */
+export function getRemainingRatio(remainingMs: number): number {
+  return Math.min(1, Math.max(0, remainingMs / CARD_TIME_MS));
+}

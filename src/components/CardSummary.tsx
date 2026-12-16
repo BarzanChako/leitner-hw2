@@ -3,6 +3,7 @@ import { getCardAnswer, getCardQuestion } from '../logic/cards';
 import { formatDateTime, formatNumber } from '../logic/format';
 import { isDue } from '../logic/leitner';
 import type { Deck, Flashcard } from '../types';
+import { Badge } from './Badge';
 import styles from './List.module.css';
 
 interface Props {
@@ -20,10 +21,10 @@ export function CardSummary({ card, now, deck }: Props) {
       <p>{getCardAnswer(card)}</p>
       <p className={styles.meta}>
         {deck && <Link to={`/decks/${deck.id}`}>{deck.name}</Link>}
-        {card.kind === 'cloze' && <span className={styles.tag}>جای خالی</span>}
+        {card.kind === 'cloze' && <Badge tone="neutral">جای خالی</Badge>}
         <span>جعبه {formatNumber(card.box)}</span>
         {isDue(card, now) ? (
-          <span className={styles.badge}>سررسیده</span>
+          <Badge tone="primary">سررسیده</Badge>
         ) : (
           <span>مرور بعدی: {formatDateTime(card.nextReviewAt)}</span>
         )}

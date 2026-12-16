@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { makeCard, makeData, makeDeck, makeSession, NOW } from '../test/fixtures';
-import type { AppData, Result } from '../types';
-import { addDeck, deleteDeck, getDeckCounts, renameDeck } from './decks';
-
-function unwrap(result: Result<AppData>): AppData {
-  if (!result.ok) throw new Error(`expected ok, got: ${result.error}`);
-  return result.value;
-}
+import { makeCard, makeData, makeDeck, makeSession, NOW, unwrap } from '../test/fixtures';
+import { addDeck, deleteDeck, getDeckCards, getDeckCounts, renameDeck } from './decks';
 
 const base = makeData({
   decks: [makeDeck(), makeDeck({ id: 'd2', name: 'Math' })],
@@ -82,5 +76,13 @@ describe('getDeckCounts', () => {
     expect(counts.get('d1')).toEqual({ total: 3, due: 2 });
     expect(counts.get('d2')).toEqual({ total: 1, due: 0 });
     expect(counts.get('d3')).toBeUndefined();
+  });
+});
+
+describe('getDeckCards', () => {
+  it('returns only the deck’s cards, in data order', () => {
+    expect(getDeckCards(base.cards, 'd1').map((c) => c.id)).toEqual(['c1', 'c2']);
+    expect(getDeckCards(base.cards, 'd2').map((c) => c.id)).toEqual(['c3']);
+    expect(getDeckCards(base.cards, 'ghost')).toEqual([]);
   });
 });

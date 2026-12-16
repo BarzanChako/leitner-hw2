@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { makeCard, makeData, makeDeck, makeSession, NOW } from '../test/fixtures';
-import type { AppData, ClozeCard, Result } from '../types';
+import { makeCard, makeData, makeDeck, makeSession, NOW, unwrap } from '../test/fixtures';
+import type { ClozeCard } from '../types';
 import {
   addBasicCard,
   deleteCard,
@@ -10,11 +10,6 @@ import {
   getCardSearchTexts,
   getCardsDeletedWith,
 } from './cards';
-
-function unwrap(result: Result<AppData>): AppData {
-  if (!result.ok) throw new Error(`expected ok, got: ${result.error}`);
-  return result.value;
-}
 
 const base = makeData({
   decks: [makeDeck()],

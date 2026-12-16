@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { makeCard, makeData, makeDeck, makeSession, NOW } from '../test/fixtures';
-import type { AppData, ClozeCard, Result } from '../types';
+import { makeCard, makeData, makeDeck, makeSession, NOW, unwrap } from '../test/fixtures';
+import type { AppData, ClozeCard } from '../types';
 import { deleteCard } from './cards';
 import {
   addClozeNote,
@@ -10,11 +10,6 @@ import {
   renderClozeQuestion,
 } from './cloze';
 import { messages } from './messages';
-
-function unwrap<T>(result: Result<T>): T {
-  if (!result.ok) throw new Error(`expected ok, got: ${result.error}`);
-  return result.value;
-}
 
 /** Deterministic id generator: id-1, id-2, ... */
 function ids(prefix = 'id') {

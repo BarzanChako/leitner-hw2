@@ -1,7 +1,19 @@
 import { emptyAppData } from '../logic/appData';
-import type { AppData, BasicCard, Deck, StudySession } from '../types';
+import type { AppData, BasicCard, Deck, Flashcard, Result, StudySession } from '../types';
 
 export const NOW = Date.UTC(2026, 0, 1, 12, 0, 0);
+export const DAY = 86_400_000;
+export const MINUTE = 60_000;
+
+/** The value of an ok result; fails the test with the error message otherwise. */
+export function unwrap<T>(result: Result<T>): T {
+  if (!result.ok) throw new Error(`expected ok, got: ${result.error}`);
+  return result.value;
+}
+
+export function findCard(data: AppData, id: string): Flashcard | undefined {
+  return data.cards.find((c) => c.id === id);
+}
 
 export function makeDeck(overrides: Partial<Deck> = {}): Deck {
   return { id: 'd1', name: 'English', createdAt: NOW, ...overrides };

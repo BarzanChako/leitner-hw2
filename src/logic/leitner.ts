@@ -6,7 +6,7 @@ const MS_PER_UNIT: Record<IntervalUnit, number> = {
 };
 
 /** Review interval (in units) for a card that has just moved into the given box. */
-export const BOX_INTERVALS: Record<Box, number> = { 1: 1, 2: 2, 3: 4, 4: 8, 5: 16 };
+const BOX_INTERVALS: Record<Box, number> = { 1: 1, 2: 2, 3: 4, 4: 8, 5: 16 };
 
 const PROMOTE: Record<Box, Box> = { 1: 2, 2: 3, 3: 4, 4: 5, 5: 5 };
 
@@ -16,7 +16,7 @@ export function nextBox(box: Box, correct: boolean): Box {
 }
 
 /** Interval in milliseconds for a card now in `box`. */
-export function intervalMs(box: Box, unit: IntervalUnit): number {
+function intervalMs(box: Box, unit: IntervalUnit): number {
   return BOX_INTERVALS[box] * MS_PER_UNIT[unit];
 }
 

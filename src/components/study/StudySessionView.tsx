@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { formatNumber } from '../../logic/format';
 import { getSessionStats } from '../../logic/session';
+import { useActionError } from '../../state/useActionError';
 import { useAppData } from '../../state/useAppData';
-import type { Result, StudySession } from '../../types';
+import type { StudySession } from '../../types';
 import { Alert } from '../Alert';
 import { Button } from '../Button';
 import { ConfirmDialog } from '../ConfirmDialog';
@@ -18,14 +19,13 @@ interface Props {
 /** An unfinished session of the current deck: progress, current card, end button. */
 export function StudySessionView({ session }: Props) {
   const { data, answerCard, endSession, canUndo, canRedo, undo, redo } = useAppData();
-  const [error, setError] = useState<string | null>(null);
+  const { error, show } = useActionError();
   const [confirmingEnd, setConfirmingEnd] = useState(false);
 
   const stats = getSessionStats(session);
   const currentId = session.queue.at(0);
   const card = data.cards.find((c) => c.id === currentId);
 
-  const show = (result: Result<null>) => setError(result.ok ? null : result.error);
   const finish = () => show(endSession());
 
   if (card === undefined) {

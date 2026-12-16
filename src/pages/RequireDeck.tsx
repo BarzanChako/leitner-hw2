@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { NotFoundPage } from '../pages/NotFoundPage';
+import { NotFoundPage } from './NotFoundPage';
 import { useDeckParam } from '../state/useDeckParam';
 import type { Deck } from '../types';
 

@@ -4,7 +4,7 @@ import { messages } from '../logic/messages';
 import { err, ok } from '../logic/result';
 import { parseStoredData } from '../logic/validate';
 
-export const STORAGE_KEY = 'leitner-hw2:data';
+const STORAGE_KEY = 'leitner-hw2:data';
 
 /** Reads and validates the stored data. Never throws. */
 export function loadData(): LoadResult {

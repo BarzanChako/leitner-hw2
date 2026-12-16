@@ -3,6 +3,7 @@ import {
   CARD_TIME_MS,
   getDisplaySeconds,
   getRemainingMs,
+  getRemainingRatio,
   isTimeUp,
   isWarningTime,
   WARNING_MS,
@@ -49,5 +50,17 @@ describe('timer', () => {
   it('time is up only at 0', () => {
     expect(isTimeUp(1)).toBe(false);
     expect(isTimeUp(0)).toBe(true);
+  });
+});
+
+describe('getRemainingRatio', () => {
+  it.each([
+    [15_000, 1],
+    [7_500, 0.5],
+    [0, 0],
+    [20_000, 1],
+    [-5, 0],
+  ])('%i ms left → %s', (remaining, expected) => {
+    expect(getRemainingRatio(remaining)).toBe(expected);
   });
 });

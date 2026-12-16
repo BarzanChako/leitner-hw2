@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { formatDateTime, formatNumber } from '../../logic/format';
-import { getDueCards, getNextDueAt, getSessionStats } from '../../logic/session';
+import { getDueCards, getNextDueAt, getSessionStats, getUnfinishedSession } from '../../logic/session';
+import { useActionError } from '../../state/useActionError';
 import { useAppData } from '../../state/useAppData';
 import { useNow } from '../../state/useNow';
-import type { Deck, Result } from '../../types';
+import type { Deck } from '../../types';
 import { Alert } from '../Alert';
 import { Button, ButtonLink } from '../Button';
 import { ConfirmDialog } from '../ConfirmDialog';
@@ -21,14 +22,14 @@ export function StudyStart({ deck }: Props) {
   const { data, startSession, discardAndStartSession } = useAppData();
   const now = useNow();
   const dueCount = useMemo(() => getDueCards(data.cards, deck.id, now).length, [data.cards, deck.id, now]);
-  const [error, setError] = useState<string | null>(null);
+  const { error, show } = useActionError();
   const [confirmingDiscard, setConfirmingDiscard] = useState(false);
   const [timed, setTimed] = useState(false);
 
-  const other = data.session?.endedAt === null && data.session.deckId !== deck.id ? data.session : null;
+  const unfinished = getUnfinishedSession(data);
+  const other = unfinished !== null && unfinished.deckId !== deck.id ? unfinished : null;
+  const otherStats = other === null ? null : getSessionStats(other);
   const otherDeckName = data.decks.find((d) => d.id === other?.deckId)?.name ?? '';
-
-  const show = (result: Result<null>) => setError(result.ok ? null : result.error);
 
   if (dueCount === 0) {
     const nextDueAt = getNextDueAt(data.cards, deck.id);
@@ -51,11 +52,11 @@ export function StudyStart({ deck }: Props) {
         onChange={setTimed}
       />
 
-      {other ? (
+      {other && otherStats ? (
         <>
           <Alert variant="warning">
             یک جلسه نیمه‌تمام در مجموعه «{otherDeckName}» دارید (
-            {formatNumber(getSessionStats(other).answered)} از {formatNumber(getSessionStats(other).total)}{' '}
+            {formatNumber(otherStats.answered)} از {formatNumber(otherStats.total)}{' '}
             کارت پاسخ داده شده). فقط یک جلسه نیمه‌تمام می‌تواند وجود داشته باشد.
           </Alert>
           <div className={styles.actions}>

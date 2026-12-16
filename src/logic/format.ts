@@ -23,3 +23,8 @@ export function formatDuration(ms: number): string {
   if (seconds === 0) return `${formatNumber(minutes)} دقیقه`;
   return `${formatNumber(minutes)} دقیقه و ${formatNumber(seconds)} ثانیه`;
 }
+
+/** Percentage like «۸۵٪», or «—» when there is no value (nothing answered). */
+export function formatPercent(value: number | null): string {
+  return value === null ? '—' : `${formatNumber(value)}٪`;
+}

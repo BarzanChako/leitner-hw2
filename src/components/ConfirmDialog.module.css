@@ -5,11 +5,11 @@
   color: var(--color-text);
   border: none;
   border-radius: var(--radius);
-  box-shadow: 0 10px 30px rgb(0 0 0 / 0.2);
+  box-shadow: var(--shadow-dialog);
 }
 
 .dialog::backdrop {
-  background: rgb(0 0 0 / 0.4);
+  background: var(--color-backdrop);
 }
 
 .body {

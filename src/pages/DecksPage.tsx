@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
+import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { EmptyState } from '../components/EmptyState';
@@ -8,6 +9,7 @@ import { PageHeader } from '../components/PageHeader';
 import { Panel } from '../components/Panel';
 import { getDeckCounts, NO_CARDS } from '../logic/decks';
 import { formatNumber } from '../logic/format';
+import { getUnfinishedSession } from '../logic/session';
 import { useAppData } from '../state/useAppData';
 import { useNow } from '../state/useNow';
 import styles from '../components/List.module.css';
@@ -60,7 +62,7 @@ export function DecksPage() {
                       <p className={styles.meta}>
                         <span>{formatNumber(total)} کارت</span>
                         {due > 0 ? (
-                          <span className={styles.badge}>{formatNumber(due)} سررسیده</span>
+                          <Badge tone="primary">{formatNumber(due)} سررسیده</Badge>
                         ) : (
                           <span>بدون کارت سررسیده</span>
                         )}
@@ -99,7 +101,9 @@ export function DecksPage() {
               {formatNumber((counts.get(deleting.id) ?? NO_CARDS).total)} کارت آن برای همیشه حذف
               می‌شود.
             </p>
-            {data.session?.deckId === deleting.id && <p>جلسه مطالعه نیمه‌تمام این مجموعه هم حذف می‌شود.</p>}
+            {getUnfinishedSession(data)?.deckId === deleting.id && (
+              <p>جلسه مطالعه نیمه‌تمام این مجموعه هم حذف می‌شود.</p>
+            )}
           </>
         )}
       </ConfirmDialog>

@@ -55,8 +55,8 @@ select {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-primary);
-  outline-offset: 2px;
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
 }
 
 /* Long words (e.g. URLs, English text) must not break the layout at 360px. */

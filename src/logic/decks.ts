@@ -41,10 +41,15 @@ export function renameDeck(data: AppData, deckId: string, name: string): Result<
   });
 }
 
+/** All cards of a deck, in data (creation) order. */
+export function getDeckCards(cards: readonly Flashcard[], deckId: string): Flashcard[] {
+  return cards.filter((c) => c.deckId === deckId);
+}
+
 /** Deletes the deck, all of its cards, and its session if one is open. */
 export function deleteDeck(data: AppData, deckId: string): Result<AppData> {
   if (!data.decks.some((d) => d.id === deckId)) return err(messages.deckNotFound);
-  const cardIds = new Set(data.cards.filter((c) => c.deckId === deckId).map((c) => c.id));
+  const cardIds = new Set(getDeckCards(data.cards, deckId).map((c) => c.id));
   const withoutCards = removeCards(data, cardIds);
   return ok({
     ...withoutCards,

@@ -7,6 +7,7 @@ import type {
   SessionAnswer,
   StudySession,
 } from '../types';
+import { getDeckCards } from './decks';
 import { applyAnswer, isDue, nextBox } from './leitner';
 import { messages } from './messages';
 import { err, ok } from './result';
@@ -17,8 +18,8 @@ export function getDueCards(
   deckId: string,
   now: number,
 ): Flashcard[] {
-  return cards
-    .filter((c) => c.deckId === deckId && isDue(c, now))
+  return getDeckCards(cards, deckId)
+    .filter((c) => isDue(c, now))
     .sort(
       (a, b) =>
         a.nextReviewAt - b.nextReviewAt ||
@@ -30,16 +31,20 @@ export function getDueCards(
 /** Earliest nextReviewAt among the deck's cards, or null if the deck has no cards. */
 export function getNextDueAt(cards: readonly Flashcard[], deckId: string): number | null {
   let earliest: number | null = null;
-  for (const card of cards) {
-    if (card.deckId !== deckId) continue;
+  for (const card of getDeckCards(cards, deckId)) {
     if (earliest === null || card.nextReviewAt < earliest) earliest = card.nextReviewAt;
   }
   return earliest;
 }
 
+/** The session that has not ended yet (at most one in the whole app), or null. */
+export function getUnfinishedSession(data: AppData): StudySession | null {
+  return data.session !== null && data.session.endedAt === null ? data.session : null;
+}
+
 /** True when there is a session that has not ended (in any deck). */
 export function hasUnfinishedSession(data: AppData): boolean {
-  return data.session !== null && data.session.endedAt === null;
+  return getUnfinishedSession(data) !== null;
 }
 
 /**
@@ -203,6 +208,11 @@ export interface SessionStats {
   boxChanged: number;
 }
 
+/** Rounded percentage of correct answers; null if nothing was answered. Shared by session and quiz. */
+export function getSuccessPercent(correct: number, answered: number): number | null {
+  return answered === 0 ? null : Math.round((correct / answered) * 100);
+}
+
 export function getSessionStats(session: StudySession): SessionStats {
   let correct = 0;
   let timeouts = 0;
@@ -220,7 +230,7 @@ export function getSessionStats(session: StudySession): SessionStats {
     correct,
     wrong: answered - correct,
     timeouts,
-    successPercent: answered === 0 ? null : Math.round((correct / answered) * 100),
+    successPercent: getSuccessPercent(correct, answered),
     durationMs: session.endedAt === null ? null : session.endedAt - session.startedAt,
     boxChanged,
   };

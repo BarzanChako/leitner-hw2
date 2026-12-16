@@ -21,13 +21,18 @@
 
 /* Native checkbox styled as a switch; keeps keyboard and screen-reader support. */
 .switch {
+  --switch-width: 48px;
+  --switch-height: 28px;
+  --knob-size: 22px;
+  --knob-gap: calc((var(--switch-height) - var(--knob-size)) / 2);
+
   appearance: none;
   flex-shrink: 0;
   position: relative;
-  width: 48px;
-  height: 28px;
+  width: var(--switch-width);
+  height: var(--switch-height);
   margin: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-border);
   cursor: pointer;
   transition: background-color 150ms ease;
@@ -36,10 +41,10 @@
 .switch::after {
   content: '';
   position: absolute;
-  inset-block-start: 3px;
-  inset-inline-start: 3px;
-  width: 22px;
-  height: 22px;
+  inset-block-start: var(--knob-gap);
+  inset-inline-start: var(--knob-gap);
+  width: var(--knob-size);
+  height: var(--knob-size);
   border-radius: 50%;
   background: var(--color-surface);
   box-shadow: var(--shadow);
@@ -51,5 +56,5 @@
 }
 
 .switch:checked::after {
-  inset-inline-start: 23px;
+  inset-inline-start: calc(var(--switch-width) - var(--knob-size) - var(--knob-gap));
 }

@@ -7,11 +7,12 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { EmptyState } from '../components/EmptyState';
 import { PageHeader } from '../components/PageHeader';
 import { Panel } from '../components/Panel';
-import { RequireDeck } from '../components/RequireDeck';
+import { RequireDeck } from './RequireDeck';
 import { SegmentedControl } from '../components/SegmentedControl';
 import { getCardQuestion, getCardsDeletedWith } from '../logic/cards';
 import { formatNumber } from '../logic/format';
-import { isDue } from '../logic/leitner';
+import { getDeckCards, getDeckCounts, NO_CARDS } from '../logic/decks';
+import { getUnfinishedSession } from '../logic/session';
 import { useAppData } from '../state/useAppData';
 import { useNow } from '../state/useNow';
 import type { Deck, Flashcard } from '../types';
@@ -31,14 +32,14 @@ export function DeckPage() {
 function DeckView({ deck }: { deck: Deck }) {
   const { data, addCard, editCard, deleteCard, addClozeNote, editClozeNote } = useAppData();
   const now = useNow();
-  const cards = useMemo(() => data.cards.filter((c) => c.deckId === deck.id), [data.cards, deck.id]);
-  const dueCount = cards.filter((c) => isDue(c, now)).length;
+  const cards = useMemo(() => getDeckCards(data.cards, deck.id), [data.cards, deck.id]);
+  const { due: dueCount } = getDeckCounts(cards, now).get(deck.id) ?? NO_CARDS;
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const deleting = cards.find((c) => c.id === deletingId) ?? null;
   const deleteCount = deleting === null ? 0 : getCardsDeletedWith(data.cards, deleting).length;
   const [newKind, setNewKind] = useState<NewCardKind>('basic');
-  const sessionOpenHere = data.session?.deckId === deck.id && data.session.endedAt === null;
+  const sessionOpenHere = getUnfinishedSession(data)?.deckId === deck.id;
 
   return (
     <>

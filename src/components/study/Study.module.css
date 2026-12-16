@@ -12,7 +12,7 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  box-shadow: 0 6px 20px rgb(0 0 0 / 0.08);
+  box-shadow: var(--shadow-raised);
   align-content: start;
 }
 
@@ -111,7 +111,7 @@
 .timerTrack {
   height: 8px;
   overflow: hidden;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-bg);
 }
 

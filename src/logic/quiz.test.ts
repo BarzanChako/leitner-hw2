@@ -1,13 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { makeCard, NOW } from '../test/fixtures';
-import type { ClozeCard, Flashcard, Result } from '../types';
+import { makeCard, NOW, unwrap } from '../test/fixtures';
+import type { ClozeCard, Flashcard } from '../types';
 import { getCurrentQuizCardId, getQuizResult, isAnswerCorrect, startQuiz, submitAnswer } from './quiz';
 import type { QuizState } from './quiz';
-
-function unwrap<T>(result: Result<T>): T {
-  if (!result.ok) throw new Error(`expected ok, got: ${result.error}`);
-  return result.value;
-}
 
 function deepFreeze<T>(value: T): T {
   if (typeof value === 'object' && value !== null) {
@@ -89,6 +84,7 @@ describe('getQuizResult', () => {
       answered: 3,
       correct: 1,
       wrong: 2,
+      successPercent: 33,
       mistakes: [
         { cardId: 'b', question: 'big cat', userAnswer: 'big  cat', correctAnswer: 'big cat' },
         { cardId: 'z', question: '[...] is the capital of Iran', userAnswer: '', correctAnswer: 'Tehran' },

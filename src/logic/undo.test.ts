@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { makeCard, makeData, makeDeck, NOW } from '../test/fixtures';
-import type { AppData, Result } from '../types';
+import { DAY, findCard, makeCard, makeData, makeDeck, NOW, unwrap } from '../test/fixtures';
+import type { AppData } from '../types';
 import { setSettings } from './appData';
 import { deleteCard, editBasicCard } from './cards';
 import {
@@ -14,13 +14,6 @@ import {
 } from './session';
 import type { UndoHistory } from './undo';
 import { canRedo, canUndo, EMPTY_HISTORY, reconcileHistory, recordAnswer, redo, undo } from './undo';
-
-const DAY = 86_400_000;
-
-function unwrap<T>(result: Result<T>): T {
-  if (!result.ok) throw new Error(`expected ok, got: ${result.error}`);
-  return result.value;
-}
 
 const base = makeData({
   decks: [makeDeck()],
@@ -48,15 +41,13 @@ function answer(state: State, outcome: 'correct' | 'wrong', now = NOW + 100): St
   return { data, history };
 }
 
-const card = (data: AppData, id: string) => data.cards.find((c) => c.id === id);
-
 describe('undo', () => {
   it('restores the card, puts it back at the front of the queue and restores stats', () => {
     const s0 = start();
     const s1 = answer(s0, 'correct');
     const s2 = unwrap(undo(s1.data, s1.history));
 
-    expect(card(s2.data, 'a')).toEqual(card(base, 'a'));
+    expect(findCard(s2.data, 'a')).toEqual(findCard(base, 'a'));
     expect(s2.data.session?.queue).toEqual(['a', 'b', 'c']);
     expect(s2.data.session?.answers).toEqual([]);
     expect(getSessionStats(unwrapSession(s2.data))).toEqual(getSessionStats(unwrapSession(s0.data)));
@@ -81,7 +72,7 @@ describe('redo', () => {
     const switched = setSettings(undone.data, { intervalUnit: 'minute' });
     const redone = unwrap(redo(switched, undone.history));
 
-    expect(card(redone.data, 'a')).toMatchObject({ box: 3, nextReviewAt: NOW + 100 + 4 * DAY });
+    expect(findCard(redone.data, 'a')).toMatchObject({ box: 3, nextReviewAt: NOW + 100 + 4 * DAY });
     expect(redone.data.session?.answers).toEqual(answered.data.session?.answers);
     expect(redone.data.session?.queue).toEqual(['b', 'c']);
   });

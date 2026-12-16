@@ -1,6 +1,6 @@
 import { ButtonLink } from '../components/Button';
 import { PageHeader } from '../components/PageHeader';
-import { RequireDeck } from '../components/RequireDeck';
+import { RequireDeck } from './RequireDeck';
 import { StudyResult } from '../components/study/StudyResult';
 import { StudySessionView } from '../components/study/StudySessionView';
 import { StudyStart } from '../components/study/StudyStart';

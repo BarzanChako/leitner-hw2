@@ -23,11 +23,3 @@
   color: var(--color-danger);
   font-weight: 600;
 }
-
-.modeBadge {
-  padding: 0 var(--space-2);
-  border-radius: 999px;
-  background: var(--color-danger-soft);
-  color: var(--color-danger);
-  font-weight: 600;
-}

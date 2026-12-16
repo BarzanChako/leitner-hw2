@@ -1,7 +1,9 @@
 import type { Flashcard, Result } from '../types';
 import { getCardAnswer, getCardQuestion } from './cards';
+import { getDeckCards } from './decks';
 import { messages } from './messages';
 import { err, ok } from './result';
+import { getSuccessPercent } from './session';
 
 // The quiz works on cards only and never on AppData, so it cannot change boxes or review times.
 
@@ -20,7 +22,7 @@ export interface QuizState {
 
 /** All cards of the deck (due or not), in data order. */
 export function startQuiz(cards: readonly Flashcard[], deckId: string): QuizState {
-  return { deckId, cardIds: cards.filter((c) => c.deckId === deckId).map((c) => c.id), answers: [] };
+  return { deckId, cardIds: getDeckCards(cards, deckId).map((c) => c.id), answers: [] };
 }
 
 /** Id of the card to answer now, or null when the quiz is finished. */
@@ -62,6 +64,8 @@ export interface QuizResult {
   answered: number;
   correct: number;
   wrong: number;
+  /** Rounded percentage of correct answers; null if nothing was answered. */
+  successPercent: number | null;
   mistakes: QuizMistake[];
 }
 
@@ -85,6 +89,7 @@ export function getQuizResult(state: QuizState, cards: readonly Flashcard[]): Qu
     answered: state.answers.length,
     correct,
     wrong: state.answers.length - correct,
+    successPercent: getSuccessPercent(correct, state.answers.length),
     mistakes,
   };
 }

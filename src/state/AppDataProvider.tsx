@@ -89,7 +89,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       saveError,
 
       addDeck: (name) => {
-        const id = crypto.randomUUID();
+        const id = newId();
         const result = run((d) => decks.addDeck(d, name, id, Date.now()));
         return result.ok ? ok(id) : result;
       },
@@ -97,7 +97,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       deleteDeck: (deckId) => run((d) => decks.deleteDeck(d, deckId)),
 
       addCard: (deckId, input) => {
-        const id = crypto.randomUUID();
+        const id = newId();
         const result = run((d) => cards.addBasicCard(d, deckId, input, id, Date.now()));
         return result.ok ? ok(id) : result;
       },
@@ -107,10 +107,10 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       editClozeNote: (noteId, text) => run((d) => cloze.editClozeNote(d, noteId, text, newId, Date.now())),
 
       startSession: (deckId, timed) =>
-        run((d) => session.startSession(d, deckId, timed, crypto.randomUUID(), Date.now())),
+        run((d) => session.startSession(d, deckId, timed, newId(), Date.now())),
       discardAndStartSession: (deckId, timed) =>
         run((d) =>
-          session.startSession(session.discardSession(d), deckId, timed, crypto.randomUUID(), Date.now()),
+          session.startSession(session.discardSession(d), deckId, timed, newId(), Date.now()),
         ),
       answerCard: (cardId, outcome) =>
         apply((d, h) => {

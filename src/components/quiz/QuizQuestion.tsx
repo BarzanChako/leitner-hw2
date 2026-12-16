@@ -7,6 +7,7 @@ import { Button } from '../Button';
 import { TextField } from '../TextField';
 import studyStyles from '../study/Study.module.css';
 import styles from './Quiz.module.css';
+import { QuizAnswerDetails } from './QuizAnswerDetails';
 
 interface Props {
   card: Flashcard;
@@ -63,14 +64,7 @@ export function QuizQuestion({ card, answer, isLast, onSubmit, onNext }: Props) 
             className={`${styles.feedback} ${answer.correct ? styles.right : styles.wrongAnswer}`}
           >
             <p className={styles.verdict}>{answer.correct ? 'درست' : 'غلط'}</p>
-            <p>
-              <span className={styles.muted}>پاسخ شما: </span>
-              {answer.userAnswer.trim() === '' ? '(خالی)' : answer.userAnswer}
-            </p>
-            <p>
-              <span className={styles.muted}>پاسخ درست: </span>
-              {getCardAnswer(card)}
-            </p>
+            <QuizAnswerDetails userAnswer={answer.userAnswer} correctAnswer={getCardAnswer(card)} />
           </div>
           <div className={studyStyles.actions}>
             <Button variant="primary" onClick={onNext}>

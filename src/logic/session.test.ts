@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { makeCard, makeData, makeDeck, makeSession, NOW } from '../test/fixtures';
-import type { AppData, Box, Result, SessionAnswer } from '../types';
+import { DAY, findCard, makeCard, makeData, makeDeck, makeSession, MINUTE, NOW, unwrap } from '../test/fixtures';
+import type { AppData, Box, SessionAnswer } from '../types';
 import { parseStoredData } from './validate';
 import {
   answerCard,
@@ -9,16 +9,10 @@ import {
   getDueCards,
   getNextDueAt,
   getSessionStats,
+  getSuccessPercent,
+  getUnfinishedSession,
   startSession,
 } from './session';
-
-const DAY = 86_400_000;
-const MINUTE = 60_000;
-
-function unwrap(result: Result<AppData>): AppData {
-  if (!result.ok) throw new Error(`expected ok, got: ${result.error}`);
-  return result.value;
-}
 
 const base = makeData({
   decks: [makeDeck(), makeDeck({ id: 'd2', name: 'Math' })],
@@ -36,10 +30,6 @@ const DUE_ORDER = ['oldest', 'tie-b', 'late', 'now'];
 
 function started(data: AppData = base, timed = false): AppData {
   return unwrap(startSession(data, 'd1', timed, 's1', NOW));
-}
-
-function cardById(data: AppData, id: string) {
-  return data.cards.find((c) => c.id === id);
 }
 
 describe('getDueCards / getNextDueAt', () => {
@@ -103,7 +93,7 @@ describe('startSession', () => {
 describe('answerCard', () => {
   it('correct: moves the card up, records the answer, advances the queue', () => {
     const data = unwrap(answerCard(started(), 'oldest', 'correct', NOW + 100, 'day'));
-    expect(cardById(data, 'oldest')).toMatchObject({ box: 4, nextReviewAt: NOW + 100 + 8 * DAY });
+    expect(findCard(data, 'oldest')).toMatchObject({ box: 4, nextReviewAt: NOW + 100 + 8 * DAY });
     expect(data.session?.queue).toEqual(['tie-b', 'late', 'now']);
     expect(data.session?.answers).toEqual([
       {
@@ -120,14 +110,14 @@ describe('answerCard', () => {
 
   it('wrong: sends the card to box 1 with a 1-unit interval (minute mode)', () => {
     const data = unwrap(answerCard(started(), 'oldest', 'wrong', NOW, 'minute'));
-    expect(cardById(data, 'oldest')).toMatchObject({ box: 1, nextReviewAt: NOW + MINUTE });
+    expect(findCard(data, 'oldest')).toMatchObject({ box: 1, nextReviewAt: NOW + MINUTE });
   });
 
   it('rejects a second answer for the same card and changes nothing', () => {
     const once = unwrap(answerCard(started(), 'oldest', 'correct', NOW, 'day'));
     const twice = answerCard(once, 'oldest', 'wrong', NOW, 'day');
     expect(twice.ok).toBe(false);
-    expect(cardById(once, 'oldest')?.box).toBe(4);
+    expect(findCard(once, 'oldest')?.box).toBe(4);
   });
 
   it('rejects a card that is not the current one', () => {
@@ -137,7 +127,7 @@ describe('answerCard', () => {
   it('rejects a timeout in a session that is not timed, accepts it in a timed one', () => {
     expect(answerCard(started(), 'oldest', 'timeout', NOW, 'day').ok).toBe(false);
     const data = unwrap(answerCard(started(base, true), 'oldest', 'timeout', NOW, 'day'));
-    expect(cardById(data, 'oldest')?.box).toBe(1);
+    expect(findCard(data, 'oldest')?.box).toBe(1);
   });
 
   it('ends the session after the last card and then rejects further answers', () => {
@@ -160,7 +150,7 @@ describe('endSessionEarly / discardSession', () => {
     expect(data.session?.endedAt).toBe(NOW + 500);
     expect(data.session?.queue).toEqual(['tie-b', 'late', 'now']);
     for (const id of ['tie-b', 'late', 'now']) {
-      expect(cardById(data, id)).toBe(cardById(base, id));
+      expect(findCard(data, id)).toBe(findCard(base, id));
     }
   });
 
@@ -230,5 +220,24 @@ describe('persistence', () => {
     expect(loaded.warnings).toEqual([]);
     expect(loaded.data).toEqual(data);
     expect(loaded.data.session?.queue[0]).toBe('late');
+  });
+});
+
+describe('getUnfinishedSession / getSuccessPercent', () => {
+  it('returns the session only while it has not ended', () => {
+    const running = started();
+    expect(getUnfinishedSession(running)).toBe(running.session);
+    expect(getUnfinishedSession(unwrap(endSessionEarly(running, NOW + 1)))).toBeNull();
+    expect(getUnfinishedSession(base)).toBeNull();
+  });
+
+  it.each([
+    [0, 0, null],
+    [0, 3, 0],
+    [1, 3, 33],
+    [2, 3, 67],
+    [3, 3, 100],
+  ])('%i of %i correct → %s', (correct, answered, expected) => {
+    expect(getSuccessPercent(correct, answered)).toBe(expected);
   });
 });

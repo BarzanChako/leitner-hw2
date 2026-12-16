@@ -48,6 +48,6 @@
 }
 
 .option input:focus-visible + span {
-  outline: 3px solid var(--color-primary);
-  outline-offset: 2px;
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
 }

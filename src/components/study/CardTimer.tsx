@@ -1,4 +1,4 @@
-import { CARD_TIME_MS, getDisplaySeconds, isWarningTime } from '../../logic/timer';
+import { CARD_TIME_MS, getDisplaySeconds, getRemainingRatio, isWarningTime } from '../../logic/timer';
 import { formatNumber } from '../../logic/format';
 import { useCountdown } from '../../state/useCountdown';
 import styles from './Study.module.css';
@@ -11,7 +11,7 @@ interface Props {
 export function CardTimer({ onExpire }: Props) {
   const remainingMs = useCountdown(CARD_TIME_MS, onExpire);
   const warning = isWarningTime(remainingMs);
-  const percent = (remainingMs / CARD_TIME_MS) * 100;
+  const percent = getRemainingRatio(remainingMs) * 100;
 
   return (
     <div className={warning ? `${styles.timer} ${styles.timerWarning}` : styles.timer}>

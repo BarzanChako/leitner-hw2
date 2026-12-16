@@ -69,14 +69,14 @@ function parseEvery<T>(
 // ---------- item parsers (shared by load and import) ----------
 // Each one builds a fresh object from checked fields, so unknown fields are dropped.
 
-export function parseDeck(v: unknown): Deck | null {
+function parseDeck(v: unknown): Deck | null {
   if (!isRecord(v)) return null;
   const { id, name, createdAt } = v;
   if (!isNonEmptyString(id) || !isNonEmptyString(name) || !isTimestamp(createdAt)) return null;
   return { id, name: name.trim(), createdAt };
 }
 
-export function parseCard(v: unknown): Flashcard | null {
+function parseCard(v: unknown): Flashcard | null {
   if (!isRecord(v)) return null;
   const { id, deckId, box, nextReviewAt, createdAt } = v;
   if (
@@ -110,7 +110,7 @@ export function parseCard(v: unknown): Flashcard | null {
   return null;
 }
 
-export function parseSettings(v: unknown): Settings | null {
+function parseSettings(v: unknown): Settings | null {
   if (!isRecord(v)) return null;
   const { intervalUnit } = v;
   if (intervalUnit !== 'day' && intervalUnit !== 'minute') return null;
@@ -133,7 +133,7 @@ function parseAnswer(v: unknown): SessionAnswer | null {
   return { cardId, outcome, answeredAt, prevBox, prevNextReviewAt, nextReviewAt };
 }
 
-export function parseSession(v: unknown): StudySession | null {
+function parseSession(v: unknown): StudySession | null {
   if (!isRecord(v)) return null;
   const { id, deckId, timed, startedAt, endedAt, queue, answers } = v;
   if (
