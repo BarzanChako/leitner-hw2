@@ -9,6 +9,7 @@ import { Button, ButtonLink } from '../Button';
 import { ConfirmDialog } from '../ConfirmDialog';
 import { EmptyState } from '../EmptyState';
 import { Panel } from '../Panel';
+import { Switch } from '../Switch';
 import styles from './Study.module.css';
 
 interface Props {
@@ -22,8 +23,7 @@ export function StudyStart({ deck }: Props) {
   const dueCount = useMemo(() => getDueCards(data.cards, deck.id, now).length, [data.cards, deck.id, now]);
   const [error, setError] = useState<string | null>(null);
   const [confirmingDiscard, setConfirmingDiscard] = useState(false);
-  // Normal mode only for now; the timed-mode choice is added in Step 4b.
-  const timed = false;
+  const [timed, setTimed] = useState(false);
 
   const other = data.session?.endedAt === null && data.session.deckId !== deck.id ? data.session : null;
   const otherDeckName = data.decks.find((d) => d.id === other?.deckId)?.name ?? '';
@@ -44,6 +44,12 @@ export function StudyStart({ deck }: Props) {
     <Panel as="section" className={styles.stack}>
       <p>{formatNumber(dueCount)} کارت سررسیده آماده مرور است.</p>
       {error && <Alert variant="error">{error}</Alert>}
+      <Switch
+        label="حالت زمان‌دار (۱۵ ثانیه برای هر کارت)"
+        hint="اگر زمان تمام شود، پاسخ غلط ثبت می‌شود. بازگردانی در این حالت غیرفعال است."
+        checked={timed}
+        onChange={setTimed}
+      />
 
       {other ? (
         <>

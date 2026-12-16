@@ -33,6 +33,12 @@ export interface AppDataContextValue {
   endSession: () => Result<null>;
   discardSession: () => void;
 
+  /** Undo/redo of the open normal session (memory only; cleared on reload, end, card delete). */
+  canUndo: boolean;
+  canRedo: boolean;
+  undo: () => Result<null>;
+  redo: () => Result<null>;
+
   setIntervalUnit: (unit: IntervalUnit) => void;
   /** Replaces decks and cards with an already validated file; clears the session. */
   importData: (imported: ExportData) => void;

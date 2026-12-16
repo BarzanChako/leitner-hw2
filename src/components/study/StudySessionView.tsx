@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { formatNumber } from '../../logic/format';
 import { getSessionStats } from '../../logic/session';
 import { useAppData } from '../../state/useAppData';
-import type { StudySession } from '../../types';
+import type { Result, StudySession } from '../../types';
 import { Alert } from '../Alert';
 import { Button } from '../Button';
 import { ConfirmDialog } from '../ConfirmDialog';
@@ -16,7 +16,7 @@ interface Props {
 
 /** An unfinished session of the current deck: progress, current card, end button. */
 export function StudySessionView({ session }: Props) {
-  const { data, answerCard, endSession } = useAppData();
+  const { data, answerCard, endSession, canUndo, canRedo, undo, redo } = useAppData();
   const [error, setError] = useState<string | null>(null);
   const [confirmingEnd, setConfirmingEnd] = useState(false);
 
@@ -24,10 +24,8 @@ export function StudySessionView({ session }: Props) {
   const currentId = session.queue.at(0);
   const card = data.cards.find((c) => c.id === currentId);
 
-  const finish = () => {
-    const result = endSession();
-    setError(result.ok ? null : result.error);
-  };
+  const show = (result: Result<null>) => setError(result.ok ? null : result.error);
+  const finish = () => show(endSession());
 
   if (card === undefined) {
     return (
@@ -51,6 +49,7 @@ export function StudySessionView({ session }: Props) {
         <span className={styles.progressCounts}>
           <span className={styles.correct}>درست: {formatNumber(stats.correct)}</span>
           <span className={styles.wrong}>غلط: {formatNumber(stats.wrong)}</span>
+          {session.timed && <span className={styles.modeBadge}>زمان‌دار</span>}
         </span>
       </div>
 
@@ -59,13 +58,28 @@ export function StudySessionView({ session }: Props) {
       <StudyCard
         key={`${session.answers.length}:${card.id}`}
         card={card}
+        timed={session.timed}
         onAnswer={(outcome) => {
           const result = answerCard(card.id, outcome);
-          setError(result.ok ? null : result.error);
+          // A timeout for a card that is no longer current (answered at the same moment) is silent.
+          if (!result.ok && outcome === 'timeout') return;
+          show(result);
         }}
       />
 
       <div className={styles.footer}>
+        {session.timed ? (
+          <span />
+        ) : (
+          <div className={styles.footerGroup}>
+            <Button size="small" disabled={!canUndo} onClick={() => show(undo())}>
+              بازگردانی
+            </Button>
+            <Button size="small" disabled={!canRedo} onClick={() => show(redo())}>
+              انجام دوباره
+            </Button>
+          </div>
+        )}
         <Button size="small" onClick={() => setConfirmingEnd(true)}>
           پایان جلسه
         </Button>

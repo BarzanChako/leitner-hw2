@@ -130,6 +130,56 @@ export function answerCard(
   return ok(applySessionAnswer(data, session, answer));
 }
 
+/** The open session, if undo/redo is allowed on it (not ended, not timed). */
+function openNormalSession(data: AppData): Result<StudySession> {
+  const session = data.session;
+  if (session === null || session.endedAt !== null) return err(messages.noOpenSession);
+  if (session.timed) return err(messages.undoNotInTimed);
+  return ok(session);
+}
+
+/**
+ * Takes back the last answer: the card gets its previous box and nextReviewAt back and
+ * returns to the front of the queue. Only in an open, normal (not timed) session.
+ */
+export function undoLastAnswer(data: AppData): Result<AppData> {
+  const open = openNormalSession(data);
+  if (!open.ok) return open;
+  const session = open.value;
+  const last = session.answers.at(-1);
+  if (last === undefined) return err(messages.nothingToUndo);
+  if (!data.cards.some((c) => c.id === last.cardId)) return err(messages.cardNotFound);
+
+  return ok({
+    ...data,
+    cards: data.cards.map((c) =>
+      c.id === last.cardId ? { ...c, box: last.prevBox, nextReviewAt: last.prevNextReviewAt } : c,
+    ),
+    session: {
+      ...session,
+      queue: [last.cardId, ...session.queue],
+      answers: session.answers.slice(0, -1),
+    },
+  });
+}
+
+/**
+ * Re-applies an undone answer exactly as it was stored (same answeredAt and nextReviewAt,
+ * independent of the current interval setting). The card must be current and unchanged.
+ */
+export function redoAnswer(data: AppData, answer: SessionAnswer): Result<AppData> {
+  const open = openNormalSession(data);
+  if (!open.ok) return open;
+  const session = open.value;
+  if (session.queue[0] !== answer.cardId) return err(messages.redoMismatch);
+  const card = data.cards.find((c) => c.id === answer.cardId);
+  if (card === undefined) return err(messages.cardNotFound);
+  if (card.box !== answer.prevBox || card.nextReviewAt !== answer.prevNextReviewAt) {
+    return err(messages.redoMismatch);
+  }
+  return ok(applySessionAnswer(data, session, answer));
+}
+
 /** Ends the open session now. Unanswered cards and the remaining queue stay as they are. */
 export function endSessionEarly(data: AppData, now: number): Result<AppData> {
   const session = data.session;
