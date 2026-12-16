@@ -63,7 +63,7 @@ describe('isDue', () => {
     ['earlier', NOW - 1, true],
     ['exactly now', NOW, true],
     ['later', NOW + 1, false],
-  ] as const)('nextReviewAt %s → %s', (_label, nextReviewAt, expected) => {
+  ] as const)('nextReviewAt %s (%i) → due: %s', (_label, nextReviewAt, expected) => {
     expect(isDue({ box: 1, nextReviewAt }, NOW)).toBe(expected);
   });
 });

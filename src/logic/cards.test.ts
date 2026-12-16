@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest';
+import { makeCard, makeData, makeDeck, makeSession, NOW } from '../test/fixtures';
+import type { AppData, Result } from '../types';
+import { addBasicCard, deleteCard, editBasicCard } from './cards';
+
+function unwrap(result: Result<AppData>): AppData {
+  if (!result.ok) throw new Error(`expected ok, got: ${result.error}`);
+  return result.value;
+}
+
+const base = makeData({
+  decks: [makeDeck()],
+  cards: [makeCard({ box: 3, nextReviewAt: NOW + 1000 }), makeCard({ id: 'c2' })],
+});
+
+describe('addBasicCard', () => {
+  it('creates a trimmed card in box 1, due immediately', () => {
+    const data = unwrap(addBasicCard(base, 'd1', { question: ' cat ', answer: ' گربه ' }, 'c3', NOW));
+    expect(data.cards.at(-1)).toEqual({
+      id: 'c3',
+      deckId: 'd1',
+      kind: 'basic',
+      question: 'cat',
+      answer: 'گربه',
+      box: 1,
+      nextReviewAt: NOW,
+      createdAt: NOW,
+    });
+  });
+
+  it.each([
+    ['empty question', { question: '  ', answer: 'a' }],
+    ['empty answer', { question: 'q', answer: '' }],
+  ])('rejects an %s', (_label, input) => {
+    expect(addBasicCard(base, 'd1', input, 'c3', NOW).ok).toBe(false);
+  });
+
+  it('rejects a missing deck', () => {
+    expect(addBasicCard(base, 'ghost', { question: 'q', answer: 'a' }, 'c3', NOW).ok).toBe(false);
+  });
+});
+
+describe('editBasicCard', () => {
+  it('changes text and keeps box and nextReviewAt', () => {
+    const data = unwrap(editBasicCard(base, 'c1', { question: ' pear ', answer: 'گلابی' }));
+    expect(data.cards[0]).toEqual({
+      ...base.cards[0],
+      question: 'pear',
+      answer: 'گلابی',
+      box: 3,
+      nextReviewAt: NOW + 1000,
+    });
+  });
+
+  it('rejects empty fields and a missing card', () => {
+    expect(editBasicCard(base, 'c1', { question: '', answer: 'a' }).ok).toBe(false);
+    expect(editBasicCard(base, 'ghost', { question: 'q', answer: 'a' }).ok).toBe(false);
+  });
+});
+
+describe('deleteCard', () => {
+  it('removes the card and drops it from the session queue, keeping answers', () => {
+    const answers = [
+      {
+        cardId: 'c1',
+        outcome: 'wrong' as const,
+        answeredAt: NOW,
+        prevBox: 2 as const,
+        prevNextReviewAt: NOW,
+        nextReviewAt: NOW + 1,
+      },
+    ];
+    const data = unwrap(
+      deleteCard({ ...base, session: makeSession({ queue: ['c2', 'c1'], answers }) }, 'c1'),
+    );
+    expect(data.cards.map((c) => c.id)).toEqual(['c2']);
+    expect(data.session?.queue).toEqual(['c2']);
+    expect(data.session?.answers).toEqual(answers);
+  });
+
+  it('rejects a missing card', () => {
+    expect(deleteCard(base, 'ghost').ok).toBe(false);
+  });
+});

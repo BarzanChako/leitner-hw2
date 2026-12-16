@@ -1,0 +1,35 @@
+/** All user-facing Persian messages produced by the logic layer. */
+
+const fa = (n: number): string => n.toLocaleString('fa-IR');
+
+export const messages = {
+  deckNameEmpty: 'نام مجموعه نمی‌تواند خالی باشد.',
+  deckNameDuplicate: 'مجموعه‌ای با این نام وجود دارد.',
+  deckNotFound: 'مجموعه پیدا نشد.',
+  questionEmpty: 'سوال نمی‌تواند خالی باشد.',
+  answerEmpty: 'پاسخ نمی‌تواند خالی باشد.',
+  cardNotFound: 'کارت پیدا نشد.',
+  cardNotBasic: 'این کارت از نوع جای خالی است و این‌جا ویرایش نمی‌شود.',
+
+  storageUnavailable: 'دسترسی به حافظه مرورگر ممکن نیست. داده‌ها ذخیره نمی‌شوند.',
+  storageSaveFailed: 'ذخیره در حافظه مرورگر انجام نشد.',
+  storedJsonBroken: 'داده ذخیره‌شده خراب بود. برنامه با داده خالی شروع شد.',
+  storedShapeInvalid: 'ساختار داده ذخیره‌شده نامعتبر بود. برنامه با داده خالی شروع شد.',
+
+  droppedDecks: (n: number) => `${fa(n)} مجموعه نامعتبر یا تکراری کنار گذاشته شد.`,
+  droppedCards: (n: number) => `${fa(n)} کارت نامعتبر، تکراری یا بدون مجموعه کنار گذاشته شد.`,
+  settingsReset: 'تنظیمات نامعتبر بود و به حالت پیش‌فرض برگشت.',
+  sessionDropped: 'جلسه نیمه‌تمام نامعتبر بود و کنار گذاشته شد.',
+  sessionQueueFiltered: (n: number) =>
+    `${fa(n)} کارت ناموجود از جلسه نیمه‌تمام حذف شد.`,
+
+  importJsonBroken: 'فایل JSON معتبر نیست.',
+  importShapeInvalid: 'ساختار فایل نامعتبر است (باید شامل decks و cards باشد).',
+  importVersionMismatch: (v: unknown) => `نسخه فایل (${String(v)}) پشتیبانی نمی‌شود. نسخه باید 1 باشد.`,
+  importDeckInvalid: (i: number) => `مجموعه شماره ${fa(i + 1)} نامعتبر است.`,
+  importCardInvalid: (i: number) => `کارت شماره ${fa(i + 1)} نامعتبر است.`,
+  importDuplicateDeckId: (id: string) => `شناسه مجموعه تکراری است: ${id}`,
+  importDuplicateCardId: (id: string) => `شناسه کارت تکراری است: ${id}`,
+  importDuplicateDeckName: (name: string) => `نام مجموعه تکراری است: «${name}»`,
+  importCardDeckMissing: (i: number) => `مجموعه کارت شماره ${fa(i + 1)} در فایل وجود ندارد.`,
+} as const;

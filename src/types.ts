@@ -101,3 +101,13 @@ export interface ExportData {
   decks: readonly Deck[];
   cards: readonly Flashcard[];
 }
+
+/** Outcome of an operation that can fail with a user-facing message. Never thrown. */
+export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
+
+/** What loading persisted data produced. `error` set = data is empty because the store was unreadable. */
+export interface LoadResult {
+  data: AppData;
+  warnings: readonly string[];
+  error: string | null;
+}

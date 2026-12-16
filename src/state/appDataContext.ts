@@ -1,0 +1,27 @@
+import { createContext } from 'react';
+import type { AppData, ExportData, IntervalUnit, Result } from '../types';
+import type { BasicCardInput } from '../logic/cards';
+
+export interface AppDataContextValue {
+  data: AppData;
+  /** Set when stored data could not be read; the app started with empty data. */
+  loadError: string | null;
+  /** Items that were dropped or reset while loading. */
+  loadWarnings: readonly string[];
+  /** Set when the last save to localStorage failed (data is still in memory). */
+  saveError: string | null;
+
+  /** Returns the new deck id. */
+  addDeck: (name: string) => Result<string>;
+  renameDeck: (deckId: string, name: string) => Result<null>;
+  deleteDeck: (deckId: string) => Result<null>;
+  /** Returns the new card id. */
+  addCard: (deckId: string, input: BasicCardInput) => Result<string>;
+  editCard: (cardId: string, input: BasicCardInput) => Result<null>;
+  deleteCard: (cardId: string) => Result<null>;
+  setIntervalUnit: (unit: IntervalUnit) => void;
+  /** Replaces decks and cards with an already validated file; clears the session. */
+  importData: (imported: ExportData) => void;
+}
+
+export const AppDataContext = createContext<AppDataContextValue | null>(null);
