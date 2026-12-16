@@ -7,6 +7,10 @@ interface Props {
   onChange: (value: string) => void;
   error?: string | null;
   multiline?: boolean;
+  /** Textarea height in lines. */
+  rows?: number;
+  /** Help text under the label. */
+  hint?: string;
   /** Input type for single-line fields. */
   type?: 'text' | 'search';
   autoFocus?: boolean;
@@ -19,18 +23,22 @@ export function TextField({
   onChange,
   error,
   multiline = false,
+  rows = 2,
+  hint,
   type = 'text',
   autoFocus,
 }: Props) {
   const id = useId();
   const errorId = `${id}-error`;
+  const hintId = `${id}-hint`;
+  const describedBy = [hint ? hintId : '', error ? errorId : ''].filter(Boolean).join(' ');
   const fieldProps = {
     id,
     value,
     autoFocus,
     className: styles.input,
     'aria-invalid': error ? true : undefined,
-    'aria-describedby': error ? errorId : undefined,
+    'aria-describedby': describedBy || undefined,
   };
 
   return (
@@ -38,8 +46,13 @@ export function TextField({
       <label htmlFor={id} className={styles.label}>
         {label}
       </label>
+      {hint && (
+        <p id={hintId} className={styles.hint}>
+          {hint}
+        </p>
+      )}
       {multiline ? (
-        <textarea {...fieldProps} rows={2} onChange={(e) => onChange(e.target.value)} />
+        <textarea {...fieldProps} rows={rows} onChange={(e) => onChange(e.target.value)} />
       ) : (
         <input {...fieldProps} type={type} onChange={(e) => onChange(e.target.value)} />
       )}

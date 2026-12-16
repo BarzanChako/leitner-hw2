@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type { AppData, Result } from '../types';
 import { replaceWithImport, setSettings } from '../logic/appData';
 import * as cards from '../logic/cards';
+import * as cloze from '../logic/cloze';
 import * as decks from '../logic/decks';
 import { ok } from '../logic/result';
 import * as session from '../logic/session';
@@ -13,6 +14,7 @@ import { AppDataContext } from './appDataContext';
 import type { AppDataContextValue } from './appDataContext';
 
 const NOW_REFRESH_MS = 15_000;
+const newId = () => crypto.randomUUID();
 
 interface Change {
   data: AppData;
@@ -101,6 +103,8 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       },
       editCard: (cardId, input) => run((d) => cards.editBasicCard(d, cardId, input)),
       deleteCard: (cardId) => run((d) => cards.deleteCard(d, cardId)),
+      addClozeNote: (deckId, text) => run((d) => cloze.addClozeNote(d, deckId, text, newId, Date.now())),
+      editClozeNote: (noteId, text) => run((d) => cloze.editClozeNote(d, noteId, text, newId, Date.now())),
 
       startSession: (deckId, timed) =>
         run((d) => session.startSession(d, deckId, timed, crypto.randomUUID(), Date.now())),

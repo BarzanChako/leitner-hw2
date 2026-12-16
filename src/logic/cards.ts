@@ -1,4 +1,6 @@
 import type { AppData, BasicCard, Flashcard, Result } from '../types';
+import { removeCards } from './appData';
+import { renderClozeQuestion } from './cloze';
 import { initialLeitnerState } from './leitner';
 import { messages } from './messages';
 import { err, ok } from './result';
@@ -26,15 +28,6 @@ function validateBasicInput(input: BasicCardInput): Result<BasicCardInput> {
   if (errors.question !== null) return err(errors.question);
   if (errors.answer !== null) return err(errors.answer);
   return ok({ question: input.question.trim(), answer: input.answer.trim() });
-}
-
-/** Removes cards and drops them from the remaining queue of the open session. */
-export function removeCards(data: AppData, cardIds: ReadonlySet<string>): AppData {
-  const session = data.session && {
-    ...data.session,
-    queue: data.session.queue.filter((id) => !cardIds.has(id)),
-  };
-  return { ...data, cards: data.cards.filter((c) => !cardIds.has(c.id)), session };
 }
 
 /** New basic card in box 1, due immediately. */
@@ -77,14 +70,23 @@ export function editBasicCard(
   return ok({ ...data, cards: data.cards.map((c) => (c.id === cardId ? edited : c)) });
 }
 
-export function deleteCard(data: AppData, cardId: string): Result<AppData> {
-  if (!data.cards.some((c) => c.id === cardId)) return err(messages.cardNotFound);
-  return ok(removeCards(data, new Set([cardId])));
+/** Cards deleted together with this one: a cloze card takes its whole note with it. */
+export function getCardsDeletedWith(cards: readonly Flashcard[], card: Flashcard): Flashcard[] {
+  if (card.kind === 'basic') return [card];
+  return cards.filter((c) => c.kind === 'cloze' && c.noteId === card.noteId);
 }
 
-/** Text shown as the card's question. Cloze cards show their raw text until the cloze step. */
+/** Deletes a card; deleting any cloze card deletes all cards of its note (Clarification 4). */
+export function deleteCard(data: AppData, cardId: string): Result<AppData> {
+  const card = data.cards.find((c) => c.id === cardId);
+  if (card === undefined) return err(messages.cardNotFound);
+  const ids = new Set(getCardsDeletedWith(data.cards, card).map((c) => c.id));
+  return ok(removeCards(data, ids));
+}
+
+/** Text shown as the card's question. Cloze: this blank as «[...]», the other blanks revealed. */
 export function getCardQuestion(card: Flashcard): string {
-  return card.kind === 'basic' ? card.question : card.text;
+  return card.kind === 'basic' ? card.question : renderClozeQuestion(card.text, card.clozeAnswer);
 }
 
 /** Text shown as the card's answer. */

@@ -12,6 +12,7 @@ import type {
   StudySession,
 } from '../types';
 import { DEFAULT_SETTINGS, emptyAppData } from './appData';
+import { createClozeSiblingCheck, isValidClozeCard } from './cloze';
 import { normalizeDeckName } from './decks';
 import { messages } from './messages';
 import { err, ok } from './result';
@@ -96,7 +97,12 @@ export function parseCard(v: unknown): Flashcard | null {
   }
   if (v.kind === 'cloze') {
     const { noteId, text, clozeAnswer } = v;
-    if (!isNonEmptyString(noteId) || !isNonEmptyString(text) || !isNonEmptyString(clozeAnswer)) {
+    if (
+      !isNonEmptyString(noteId) ||
+      !isNonEmptyString(text) ||
+      !isNonEmptyString(clozeAnswer) ||
+      !isValidClozeCard(text, clozeAnswer)
+    ) {
       return null;
     }
     return { ...base, kind: 'cloze', noteId, text, clozeAnswer };
@@ -169,9 +175,11 @@ function loadCards(
 ): { cards: Flashcard[]; dropped: number } {
   const cards: Flashcard[] = [];
   const ids = new Set<string>();
+  // Cloze siblings must agree with the first card of their note; the others are dropped.
+  const siblingOk = createClozeSiblingCheck();
   for (const item of raw) {
     const card = parseCard(item);
-    if (card === null || ids.has(card.id) || !deckIds.has(card.deckId)) continue;
+    if (card === null || ids.has(card.id) || !deckIds.has(card.deckId) || !siblingOk(card)) continue;
     ids.add(card.id);
     cards.push(card);
   }
@@ -287,6 +295,10 @@ export function parseImportFile(text: string): Result<ExportData> {
   const deckIds = new Set(decks.items.map((d) => d.id));
   const orphanIndex = cards.items.findIndex((c) => !deckIds.has(c.deckId));
   if (orphanIndex !== -1) return err(messages.importCardDeckMissing(orphanIndex));
+
+  const siblingOk = createClozeSiblingCheck();
+  const mismatchIndex = cards.items.findIndex((c) => !siblingOk(c));
+  if (mismatchIndex !== -1) return err(messages.importClozeNoteMismatch(mismatchIndex));
 
   return ok({ version: SCHEMA_VERSION, decks: decks.items, cards: cards.items });
 }

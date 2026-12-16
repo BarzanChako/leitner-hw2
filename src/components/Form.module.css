@@ -30,3 +30,9 @@
   font-size: var(--fs-sm);
   color: var(--color-danger);
 }
+
+.preview {
+  font-size: var(--fs-sm);
+  color: var(--color-primary);
+  font-weight: 600;
+}

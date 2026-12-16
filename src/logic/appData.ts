@@ -23,6 +23,15 @@ export function replaceWithImport(data: AppData, imported: ExportData): AppData 
   return { ...data, decks: imported.decks, cards: imported.cards, session: null };
 }
 
+/** Removes cards and drops them from the remaining queue of the open session. */
+export function removeCards(data: AppData, cardIds: ReadonlySet<string>): AppData {
+  const session = data.session && {
+    ...data.session,
+    queue: data.session.queue.filter((id) => !cardIds.has(id)),
+  };
+  return { ...data, cards: data.cards.filter((c) => !cardIds.has(c.id)), session };
+}
+
 export function setSettings(data: AppData, settings: Settings): AppData {
   return { ...data, settings };
 }

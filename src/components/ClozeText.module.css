@@ -1,0 +1,7 @@
+.target {
+  padding: 0 var(--space-1);
+  border-radius: var(--radius);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: 700;
+}

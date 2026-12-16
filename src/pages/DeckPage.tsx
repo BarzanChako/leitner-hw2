@@ -2,31 +2,42 @@ import { useMemo, useState } from 'react';
 import { Button, ButtonLink } from '../components/Button';
 import { CardForm } from '../components/CardForm';
 import { CardSummary } from '../components/CardSummary';
+import { ClozeForm } from '../components/ClozeForm';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { EmptyState } from '../components/EmptyState';
 import { PageHeader } from '../components/PageHeader';
 import { Panel } from '../components/Panel';
 import { RequireDeck } from '../components/RequireDeck';
-import { getCardQuestion } from '../logic/cards';
+import { SegmentedControl } from '../components/SegmentedControl';
+import { getCardQuestion, getCardsDeletedWith } from '../logic/cards';
 import { formatNumber } from '../logic/format';
 import { isDue } from '../logic/leitner';
 import { useAppData } from '../state/useAppData';
 import { useNow } from '../state/useNow';
-import type { Deck } from '../types';
+import type { Deck, Flashcard } from '../types';
 import styles from '../components/List.module.css';
+
+type NewCardKind = Flashcard['kind'];
+
+const KIND_OPTIONS: readonly { value: NewCardKind; label: string }[] = [
+  { value: 'basic', label: 'کارت عادی' },
+  { value: 'cloze', label: 'کارت جای خالی' },
+];
 
 export function DeckPage() {
   return <RequireDeck>{(deck) => <DeckView deck={deck} />}</RequireDeck>;
 }
 
 function DeckView({ deck }: { deck: Deck }) {
-  const { data, addCard, editCard, deleteCard } = useAppData();
+  const { data, addCard, editCard, deleteCard, addClozeNote, editClozeNote } = useAppData();
   const now = useNow();
   const cards = useMemo(() => data.cards.filter((c) => c.deckId === deck.id), [data.cards, deck.id]);
   const dueCount = cards.filter((c) => isDue(c, now)).length;
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const deleting = cards.find((c) => c.id === deletingId) ?? null;
+  const deleteCount = deleting === null ? 0 : getCardsDeletedWith(data.cards, deleting).length;
+  const [newKind, setNewKind] = useState<NewCardKind>('basic');
   const sessionOpenHere = data.session?.deckId === deck.id && data.session.endedAt === null;
 
   return (
@@ -46,7 +57,14 @@ function DeckView({ deck }: { deck: Deck }) {
 
       <Panel as="section">
         <h2 className={styles.sectionTitle}>کارت جدید</h2>
-        <CardForm submitLabel="افزودن کارت" onSubmit={(input) => addCard(deck.id, input)} />
+        <div className={styles.formStack}>
+          <SegmentedControl legend="نوع کارت" options={KIND_OPTIONS} value={newKind} onChange={setNewKind} />
+          {newKind === 'basic' ? (
+            <CardForm submitLabel="افزودن کارت" onSubmit={(input) => addCard(deck.id, input)} />
+          ) : (
+            <ClozeForm submitLabel="ساخت کارت‌ها" onSubmit={(text) => addClozeNote(deck.id, text)} />
+          )}
+        </div>
       </Panel>
 
       {cards.length === 0 ? (
@@ -69,15 +87,25 @@ function DeckView({ deck }: { deck: Deck }) {
                   }}
                   onCancel={() => setEditingId(null)}
                 />
+              ) : editingId === card.id && card.kind === 'cloze' ? (
+                <ClozeForm
+                  submitLabel="ذخیره متن"
+                  initialText={card.text}
+                  autoFocus
+                  onSubmit={(text) => {
+                    const result = editClozeNote(card.noteId, text);
+                    if (result.ok) setEditingId(null);
+                    return result;
+                  }}
+                  onCancel={() => setEditingId(null)}
+                />
               ) : (
                 <div className={styles.item}>
                   <CardSummary card={card} now={now} />
                   <div className={styles.actions}>
-                    {card.kind === 'basic' && (
-                      <Button size="small" onClick={() => setEditingId(card.id)}>
-                        ویرایش
-                      </Button>
-                    )}
+                    <Button size="small" onClick={() => setEditingId(card.id)}>
+                      {card.kind === 'cloze' ? 'ویرایش متن' : 'ویرایش'}
+                    </Button>
                     <Button size="small" variant="danger" onClick={() => setDeletingId(card.id)}>
                       حذف
                     </Button>
@@ -100,6 +128,12 @@ function DeckView({ deck }: { deck: Deck }) {
         onCancel={() => setDeletingId(null)}
       >
         {deleting && <p>کارت «{getCardQuestion(deleting)}» برای همیشه حذف می‌شود.</p>}
+        {deleteCount > 1 && (
+          <p>
+            این کارت جای خالی است؛ متن آن و هر {formatNumber(deleteCount)} کارتِ ساخته‌شده از آن با هم حذف
+            می‌شوند.
+          </p>
+        )}
       </ConfirmDialog>
     </>
   );

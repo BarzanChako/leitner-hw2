@@ -23,7 +23,12 @@ export interface AppDataContextValue {
   /** Returns the new card id. */
   addCard: (deckId: string, input: BasicCardInput) => Result<string>;
   editCard: (cardId: string, input: BasicCardInput) => Result<null>;
+  /** Deletes the card; a cloze card takes all cards of its note with it. */
   deleteCard: (cardId: string) => Result<null>;
+  /** One card per [[blank]] in the text. */
+  addClozeNote: (deckId: string, text: string) => Result<null>;
+  /** New text for all cards of the note; kept blanks keep their box and review time. */
+  editClozeNote: (noteId: string, text: string) => Result<null>;
   /** Fails if an unfinished session exists anywhere or nothing is due. */
   startSession: (deckId: string, timed: boolean) => Result<null>;
   /** Discards the current session and starts a new one in a single change. */

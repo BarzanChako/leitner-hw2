@@ -8,6 +8,7 @@ import {
   getCardAnswer,
   getCardQuestion,
   getCardSearchTexts,
+  getCardsDeletedWith,
 } from './cards';
 
 function unwrap(result: Result<AppData>): AppData {
@@ -91,7 +92,7 @@ describe('deleteCard', () => {
 });
 
 describe('getCardQuestion / getCardAnswer', () => {
-  it('uses question/answer for basic cards and text/clozeAnswer for cloze cards', () => {
+  it('uses question/answer for basic cards; cloze shows its blank as [...] and answers the blank', () => {
     const basic = makeCard({ question: 'Q', answer: 'A' });
     const cloze: ClozeCard = {
       ...makeCard(),
@@ -101,7 +102,7 @@ describe('getCardQuestion / getCardAnswer', () => {
       clozeAnswer: 'sun',
     };
     expect([getCardQuestion(basic), getCardAnswer(basic)]).toEqual(['Q', 'A']);
-    expect([getCardQuestion(cloze), getCardAnswer(cloze)]).toEqual(['The [[sun]] is a star', 'sun']);
+    expect([getCardQuestion(cloze), getCardAnswer(cloze)]).toEqual(['The [...] is a star', 'sun']);
   });
 });
 
@@ -116,5 +117,21 @@ describe('getCardSearchTexts', () => {
       clozeAnswer: 'Tehran',
     };
     expect(getCardSearchTexts(cloze)).toEqual(['Tehran is the capital of Iran']);
+  });
+});
+
+describe('getCardsDeletedWith', () => {
+  it('a basic card alone; a cloze card with all cards of its note', () => {
+    const basic = makeCard({ id: 'b' });
+    const note = (id: string, clozeAnswer: string, noteId = 'n1'): ClozeCard => ({
+      ...makeCard({ id }),
+      kind: 'cloze',
+      noteId,
+      text: '[[a]] [[b]]',
+      clozeAnswer,
+    });
+    const cards = [basic, note('z1', 'a'), note('z2', 'b'), note('other', 'a', 'n2')];
+    expect(getCardsDeletedWith(cards, basic).map((c) => c.id)).toEqual(['b']);
+    expect(getCardsDeletedWith(cards, note('z1', 'a')).map((c) => c.id)).toEqual(['z1', 'z2']);
   });
 });

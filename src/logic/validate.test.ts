@@ -124,6 +124,40 @@ describe('parseStoredData (load mode)', () => {
     expect(result.data.settings).toEqual({ intervalUnit: 'day' });
     expect(result.warnings).toHaveLength(1);
   });
+
+  it('drops a cloze card whose text lacks its blank or is not valid cloze text', () => {
+    const result = parseStoredData(
+      stored({
+        cards: [
+          cloze,
+          { ...cloze, id: 'z2', noteId: 'n2', text: 'The moon is a star' },
+          { ...cloze, id: 'z3', noteId: 'n3', text: 'The [[sun is a star' },
+          { ...cloze, id: 'z4', noteId: 'n4', clozeAnswer: 'moon' },
+        ],
+      }),
+    );
+    expect(result.data.cards.map((c) => c.id)).toEqual(['z1']);
+    expect(result.warnings).toHaveLength(1);
+  });
+
+  it('keeps the first card of a cloze note and drops siblings that disagree with it', () => {
+    const text = '[[sun]] and [[moon]]';
+    const first = { ...cloze, text };
+    const result = parseStoredData(
+      stored({
+        decks: [makeDeck(), makeDeck({ id: 'd2', name: 'Other' })],
+        cards: [
+          first,
+          { ...first, id: 'ok', clozeAnswer: 'moon' },
+          { ...first, id: 'other-text', clozeAnswer: 'moon', text: '[[moon]] and [[sun]]' },
+          { ...first, id: 'other-deck', clozeAnswer: 'moon', deckId: 'd2' },
+          { ...first, id: 'same-blank' },
+        ],
+      }),
+    );
+    expect(result.data.cards.map((c) => c.id)).toEqual(['z1', 'ok']);
+    expect(result.warnings).toHaveLength(1);
+  });
 });
 
 describe('parseImportFile (import mode)', () => {
@@ -152,6 +186,11 @@ describe('parseImportFile (import mode)', () => {
       file({ decks: [makeDeck(), makeDeck({ id: 'd2', name: ' english ' })], cards: [] }),
     ],
     ['a card whose deck is missing', file({ cards: [makeCard({ deckId: 'ghost' })] })],
+    ['a cloze card without its blank', file({ cards: [{ ...cloze, clozeAnswer: 'moon' }] })],
+    [
+      'cloze siblings with different texts',
+      file({ cards: [cloze, { ...cloze, id: 'z2', text: 'The [[sun]] is hot' }] }),
+    ],
   ])('rejects %s with a message', (_label, text) => {
     const result = parseImportFile(text);
     expect(result.ok).toBe(false);

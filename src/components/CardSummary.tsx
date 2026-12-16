@@ -20,6 +20,7 @@ export function CardSummary({ card, now, deck }: Props) {
       <p>{getCardAnswer(card)}</p>
       <p className={styles.meta}>
         {deck && <Link to={`/decks/${deck.id}`}>{deck.name}</Link>}
+        {card.kind === 'cloze' && <span className={styles.tag}>جای خالی</span>}
         <span>جعبه {formatNumber(card.box)}</span>
         {isDue(card, now) ? (
           <span className={styles.badge}>سررسیده</span>

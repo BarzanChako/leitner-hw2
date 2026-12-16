@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { getCardAnswer, getCardQuestion } from '../../logic/cards';
 import type { AnswerOutcome, Flashcard } from '../../types';
 import { Button } from '../Button';
+import { ClozeText } from '../ClozeText';
 import { CardTimer } from './CardTimer';
 import styles from './Study.module.css';
 
@@ -49,7 +50,13 @@ export function StudyCard({ card, timed, onAnswer }: Props) {
         <>
           <div ref={answerRef} className={`${styles.face} ${styles.answerFace}`} tabIndex={-1}>
             <p className={styles.faceLabel}>پاسخ</p>
-            <p className={styles.answer}>{getCardAnswer(card)}</p>
+            {card.kind === 'cloze' ? (
+              <p className={styles.answer}>
+                <ClozeText text={card.text} target={card.clozeAnswer} />
+              </p>
+            ) : (
+              <p className={styles.answer}>{getCardAnswer(card)}</p>
+            )}
           </div>
           <div className={styles.actions}>
             <Button variant="primary" disabled={locked} onClick={() => answer('correct')}>

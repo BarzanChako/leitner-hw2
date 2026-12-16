@@ -21,6 +21,14 @@ export const messages = {
   nothingToRedo: 'پاسخی برای انجام دوباره وجود ندارد.',
   redoMismatch: 'وضعیت کارت تغییر کرده است و انجام دوباره ممکن نیست.',
 
+  clozeNoBlank: 'متن باید دست‌کم یک جای خالی با [[ ]] داشته باشد.',
+  clozeUnclosed: '«[[» بسته نشده است.',
+  clozeStrayClose: '«]]» بدون «[[» آمده است.',
+  clozeEmptyBlank: 'جای خالی نمی‌تواند خالی باشد.',
+  clozeNested: 'جای خالی تودرتو مجاز نیست.',
+  clozeDuplicate: (blank: string) => `جای خالی «${blank}» دو بار آمده است.`,
+  noteNotFound: 'متن این کارت جای خالی پیدا نشد.',
+
   storageUnavailable: 'دسترسی به حافظه مرورگر ممکن نیست. داده‌ها ذخیره نمی‌شوند.',
   storageSaveFailed: 'ذخیره در حافظه مرورگر انجام نشد.',
   storedJsonBroken: 'داده ذخیره‌شده خراب بود. برنامه با داده خالی شروع شد.',
@@ -42,5 +50,7 @@ export const messages = {
   importDuplicateDeckId: (id: string) => `شناسه مجموعه تکراری است: ${id}`,
   importDuplicateCardId: (id: string) => `شناسه کارت تکراری است: ${id}`,
   importDuplicateDeckName: (name: string) => `نام مجموعه تکراری است: «${name}»`,
+  importClozeNoteMismatch: (i: number) =>
+    `کارت شماره ${fa(i + 1)} با کارت‌های دیگرِ همان متن جای خالی سازگار نیست.`,
   importCardDeckMissing: (i: number) => `مجموعه کارت شماره ${fa(i + 1)} در فایل وجود ندارد.`,
 } as const;

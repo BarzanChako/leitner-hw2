@@ -29,3 +29,8 @@ textarea.input {
   font-size: var(--fs-sm);
   color: var(--color-danger);
 }
+
+.hint {
+  font-size: var(--fs-sm);
+  color: var(--color-muted);
+}

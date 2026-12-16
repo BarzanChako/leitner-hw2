@@ -1,5 +1,5 @@
 import type { AppData, Deck, Flashcard, Result } from '../types';
-import { removeCards } from './cards';
+import { removeCards } from './appData';
 import { isDue } from './leitner';
 import { messages } from './messages';
 import { err, ok } from './result';

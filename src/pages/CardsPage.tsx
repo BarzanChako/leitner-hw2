@@ -6,6 +6,7 @@ import { EmptyState } from '../components/EmptyState';
 import listStyles from '../components/List.module.css';
 import { PageHeader } from '../components/PageHeader';
 import { Panel } from '../components/Panel';
+import { SegmentedControl } from '../components/SegmentedControl';
 import { TextField } from '../components/TextField';
 import { filterCards, parseStatusFilter, toFilterParams } from '../logic/filters';
 import type { CardStatusFilter } from '../logic/filters';
@@ -58,21 +59,12 @@ export function CardsPage() {
               value={query}
               onChange={(value) => setFilters(value, status)}
             />
-            <fieldset className={styles.statusGroup}>
-              <legend>وضعیت</legend>
-              {STATUS_OPTIONS.map((option) => (
-                <label key={option.value} className={styles.option}>
-                  <input
-                    type="radio"
-                    name="status"
-                    value={option.value}
-                    checked={status === option.value}
-                    onChange={() => setFilters(query, option.value)}
-                  />
-                  <span>{option.label}</span>
-                </label>
-              ))}
-            </fieldset>
+            <SegmentedControl
+              legend="وضعیت"
+              options={STATUS_OPTIONS}
+              value={status}
+              onChange={(next) => setFilters(query, next)}
+            />
           </Panel>
 
           <p className={styles.count} aria-live="polite">
