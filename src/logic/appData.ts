@@ -26,3 +26,16 @@ export function replaceWithImport(data: AppData, imported: ExportData): AppData 
 export function setSettings(data: AppData, settings: Settings): AppData {
   return { ...data, settings };
 }
+
+/** The export file's content: decks and cards with the schema version. */
+export function serializeExport(data: AppData): string {
+  return JSON.stringify(toExportData(data), null, 2);
+}
+
+const pad2 = (n: number): string => String(n).padStart(2, '0');
+
+/** File name like leitner-export-2026-01-05.json (local date). */
+export function exportFileName(now: number): string {
+  const date = new Date(now);
+  return `leitner-export-${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}.json`;
+}

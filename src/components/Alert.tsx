@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import styles from './Alert.module.css';
 
 interface Props {
-  variant: 'error' | 'warning';
+  variant: 'error' | 'warning' | 'success';
   children: ReactNode;
   onDismiss?: () => void;
 }

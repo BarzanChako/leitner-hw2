@@ -10,7 +10,7 @@ import { getDeckCounts, NO_CARDS } from '../logic/decks';
 import { formatNumber } from '../logic/format';
 import { useAppData } from '../state/useAppData';
 import { useNow } from '../state/useNow';
-import styles from './List.module.css';
+import styles from '../components/List.module.css';
 
 export function DecksPage() {
   const { data, addDeck, renameDeck, deleteDeck } = useAppData();

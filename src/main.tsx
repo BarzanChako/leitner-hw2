@@ -11,7 +11,9 @@ if (rootElement === null) throw new Error('Root element #root not found')
 
 createRoot(rootElement).render(
   <StrictMode>
-    <BrowserRouter>
+    {/* Location updates are synchronous (no startTransition), so inputs controlled by URL
+        search params (the /cards search box) never drop keystrokes. Nothing here suspends. */}
+    <BrowserRouter useTransitions={false}>
       <AppDataProvider>
         <App />
       </AppDataProvider>

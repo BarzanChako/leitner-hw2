@@ -1,18 +1,19 @@
 import { useMemo, useState } from 'react';
 import { Button, ButtonLink } from '../components/Button';
 import { CardForm } from '../components/CardForm';
+import { CardSummary } from '../components/CardSummary';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { EmptyState } from '../components/EmptyState';
 import { PageHeader } from '../components/PageHeader';
 import { Panel } from '../components/Panel';
 import { RequireDeck } from '../components/RequireDeck';
-import { getCardAnswer, getCardQuestion } from '../logic/cards';
-import { formatDateTime, formatNumber } from '../logic/format';
+import { getCardQuestion } from '../logic/cards';
+import { formatNumber } from '../logic/format';
 import { isDue } from '../logic/leitner';
 import { useAppData } from '../state/useAppData';
 import { useNow } from '../state/useNow';
-import type { Deck, Flashcard } from '../types';
-import styles from './List.module.css';
+import type { Deck } from '../types';
+import styles from '../components/List.module.css';
 
 export function DeckPage() {
   return <RequireDeck>{(deck) => <DeckView deck={deck} />}</RequireDeck>;
@@ -101,22 +102,5 @@ function DeckView({ deck }: { deck: Deck }) {
         {deleting && <p>کارت «{getCardQuestion(deleting)}» برای همیشه حذف می‌شود.</p>}
       </ConfirmDialog>
     </>
-  );
-}
-
-function CardSummary({ card, now }: { card: Flashcard; now: number }) {
-  return (
-    <div className={styles.content}>
-      <p className={styles.title}>{getCardQuestion(card)}</p>
-      <p>{getCardAnswer(card)}</p>
-      <p className={styles.meta}>
-        <span>جعبه {formatNumber(card.box)}</span>
-        {isDue(card, now) ? (
-          <span className={styles.badge}>سررسیده</span>
-        ) : (
-          <span>مرور بعدی: {formatDateTime(card.nextReviewAt)}</span>
-        )}
-      </p>
-    </div>
   );
 }

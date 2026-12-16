@@ -12,7 +12,8 @@
   border-color: var(--color-danger);
 }
 
-.warning {
+.warning,
+.success {
   background: var(--color-primary-soft);
   border-color: var(--color-primary);
 }

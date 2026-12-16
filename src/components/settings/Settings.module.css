@@ -1,0 +1,26 @@
+.stack {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.hint {
+  font-size: var(--fs-sm);
+  color: var(--color-muted);
+}
+
+.fileField {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.fileField input {
+  max-width: 100%;
+  font-weight: normal;
+}
+
+.loading {
+  color: var(--color-primary);
+  font-weight: 600;
+}

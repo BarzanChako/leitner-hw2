@@ -41,4 +41,8 @@ PRD.md is the source of truth. Read it before every task.
 
 ## Agent's repeated mistakes
 
-(filled in during the project)
+- Step 3: ConfirmDialog called onCancel when it was closed programmatically after a confirm
+  (the native `close` event). Found in Step 5, when it wiped the import success message.
+  Fix: the dialog is controlled only by `open`; only Esc (`cancel` event) calls onCancel.
+  Rule: native <dialog> events must not trigger app actions twice.
+- Step 2: an unused variable in a test broke lint; it was only caught because lint runs before "done".

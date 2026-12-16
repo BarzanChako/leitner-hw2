@@ -33,6 +33,7 @@ export const messages = {
   sessionQueueFiltered: (n: number) =>
     `${fa(n)} کارت ناموجود از جلسه نیمه‌تمام حذف شد.`,
 
+  importReadFailed: 'فایل خوانده نشد.',
   importJsonBroken: 'فایل JSON معتبر نیست.',
   importShapeInvalid: 'ساختار فایل نامعتبر است (باید شامل decks و cards باشد).',
   importVersionMismatch: (v: unknown) => `نسخه فایل (${String(v)}) پشتیبانی نمی‌شود. نسخه باید 1 باشد.`,

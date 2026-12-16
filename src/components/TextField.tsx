@@ -7,11 +7,21 @@ interface Props {
   onChange: (value: string) => void;
   error?: string | null;
   multiline?: boolean;
+  /** Input type for single-line fields. */
+  type?: 'text' | 'search';
   autoFocus?: boolean;
 }
 
 /** Labelled input or textarea with an inline error message. */
-export function TextField({ label, value, onChange, error, multiline = false, autoFocus }: Props) {
+export function TextField({
+  label,
+  value,
+  onChange,
+  error,
+  multiline = false,
+  type = 'text',
+  autoFocus,
+}: Props) {
   const id = useId();
   const errorId = `${id}-error`;
   const fieldProps = {
@@ -31,7 +41,7 @@ export function TextField({ label, value, onChange, error, multiline = false, au
       {multiline ? (
         <textarea {...fieldProps} rows={2} onChange={(e) => onChange(e.target.value)} />
       ) : (
-        <input {...fieldProps} type="text" onChange={(e) => onChange(e.target.value)} />
+        <input {...fieldProps} type={type} onChange={(e) => onChange(e.target.value)} />
       )}
       {error && (
         <p id={errorId} className={styles.error}>

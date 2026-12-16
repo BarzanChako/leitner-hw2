@@ -91,3 +91,11 @@ export function getCardQuestion(card: Flashcard): string {
 export function getCardAnswer(card: Flashcard): string {
   return card.kind === 'basic' ? card.answer : card.clozeAnswer;
 }
+
+/**
+ * Texts that search looks in. Basic: question and answer (matched separately).
+ * Cloze: the full text without the [[ ]] markers (Clarification 3).
+ */
+export function getCardSearchTexts(card: Flashcard): string[] {
+  return card.kind === 'basic' ? [card.question, card.answer] : [card.text.replace(/\[\[|\]\]/g, '')];
+}
