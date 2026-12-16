@@ -14,11 +14,6 @@
   font-weight: 600;
 }
 
-.hint {
-  font-size: var(--fs-sm);
-  color: var(--color-muted);
-}
-
 /* Native checkbox styled as a switch; keeps keyboard and screen-reader support. */
 .switch {
   --switch-width: 48px;

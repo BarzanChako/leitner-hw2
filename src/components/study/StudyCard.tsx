@@ -43,7 +43,9 @@ export function StudyCard({ card, timed, onAnswer }: Props) {
 
       <div className={styles.face}>
         <p className={styles.faceLabel}>سوال</p>
-        <p className={styles.question}>{getCardQuestion(card)}</p>
+        <p className={styles.question} dir="auto">
+          {getCardQuestion(card)}
+        </p>
       </div>
 
       {revealed ? (
@@ -51,11 +53,13 @@ export function StudyCard({ card, timed, onAnswer }: Props) {
           <div ref={answerRef} className={`${styles.face} ${styles.answerFace}`} tabIndex={-1}>
             <p className={styles.faceLabel}>پاسخ</p>
             {card.kind === 'cloze' ? (
-              <p className={styles.answer}>
+              <p className={styles.answer} dir="auto">
                 <ClozeText text={card.text} target={card.clozeAnswer} />
               </p>
             ) : (
-              <p className={styles.answer}>{getCardAnswer(card)}</p>
+              <p className={styles.answer} dir="auto">
+                {getCardAnswer(card)}
+              </p>
             )}
           </div>
           <div className={styles.actions}>

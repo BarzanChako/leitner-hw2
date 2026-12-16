@@ -1,6 +1,6 @@
 import { formatNumber, formatPercent } from '../../logic/format';
 import type { QuizResult } from '../../logic/quiz';
-import { Button, ButtonLink } from '../Button';
+import { Button } from '../Button';
 import { Panel } from '../Panel';
 import { StatGrid } from '../StatGrid';
 import studyStyles from '../study/Study.module.css';
@@ -8,12 +8,11 @@ import styles from './Quiz.module.css';
 import { QuizAnswerDetails } from './QuizAnswerDetails';
 
 interface Props {
-  deckId: string;
   result: QuizResult;
   onRestart: () => void;
 }
 
-export function QuizResultView({ deckId, result, onRestart }: Props) {
+export function QuizResultView({ result, onRestart }: Props) {
   return (
     <Panel as="section" className={studyStyles.stack}>
       <h2>آزمون تمام شد</h2>
@@ -24,6 +23,7 @@ export function QuizResultView({ deckId, result, onRestart }: Props) {
           { label: 'درصد موفقیت', value: formatPercent(result.successPercent) },
         ]}
       />
+      {result.wrong === 0 && result.correct > 0 && <p>همه پاسخ‌ها درست بود.</p>}
       {result.mistakes.length > 0 && (
         <>
           <h3>اشتباه‌ها</h3>
@@ -37,7 +37,6 @@ export function QuizResultView({ deckId, result, onRestart }: Props) {
         </>
       )}
       <div className={studyStyles.actions}>
-        <ButtonLink to={`/decks/${deckId}`}>بازگشت به مجموعه</ButtonLink>
         <Button variant="primary" onClick={onRestart}>
           آزمون دوباره
         </Button>

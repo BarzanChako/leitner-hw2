@@ -1,0 +1,5 @@
+/* Text styles shared by several components. */
+.hint {
+  font-size: var(--fs-sm);
+  color: var(--color-muted);
+}

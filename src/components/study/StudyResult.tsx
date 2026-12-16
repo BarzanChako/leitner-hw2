@@ -2,7 +2,7 @@ import { formatDuration, formatNumber, formatPercent } from '../../logic/format'
 import { getSessionStats } from '../../logic/session';
 import { useAppData } from '../../state/useAppData';
 import type { StudySession } from '../../types';
-import { Button, ButtonLink } from '../Button';
+import { Button } from '../Button';
 import { Panel } from '../Panel';
 import { StatGrid } from '../StatGrid';
 import styles from './Study.module.css';
@@ -30,7 +30,6 @@ export function StudyResult({ session }: Props) {
       <h2>{session.queue.length > 0 ? 'جلسه زودتر تمام شد' : 'جلسه تمام شد'}</h2>
       <StatGrid items={items} />
       <div className={styles.actions}>
-        <ButtonLink to={`/decks/${session.deckId}`}>بازگشت به مجموعه</ButtonLink>
         <Button variant="primary" onClick={discardSession}>
           جلسه جدید
         </Button>

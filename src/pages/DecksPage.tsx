@@ -57,7 +57,7 @@ export function DecksPage() {
                   <div className={styles.item}>
                     <div className={styles.content}>
                       <Link to={`/decks/${deck.id}`} className={styles.title}>
-                        {deck.name}
+                        <bdi>{deck.name}</bdi>
                       </Link>
                       <p className={styles.meta}>
                         <span>{formatNumber(total)} کارت</span>
@@ -97,7 +97,7 @@ export function DecksPage() {
         {deleting && (
           <>
             <p>
-              مجموعه «{deleting.name}» و{' '}
+              مجموعه «<bdi>{deleting.name}</bdi>» و{' '}
               {formatNumber((counts.get(deleting.id) ?? NO_CARDS).total)} کارت آن برای همیشه حذف
               می‌شود.
             </p>

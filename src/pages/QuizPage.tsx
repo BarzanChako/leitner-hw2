@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Alert } from '../components/Alert';
-import { ButtonLink } from '../components/Button';
+import { BackToDeckLink } from '../components/BackToDeckLink';
 import { PageHeader } from '../components/PageHeader';
 import { ProgressLine } from '../components/ProgressLine';
 import { QuizQuestion } from '../components/quiz/QuizQuestion';
@@ -37,8 +37,12 @@ function QuizView({ deck }: { deck: Deck }) {
 
   const header = (
     <PageHeader
-      title={`آزمون نوشتاری: ${deck.name}`}
-      actions={<ButtonLink to={`/decks/${deck.id}`} size="small">بازگشت به مجموعه</ButtonLink>}
+      title={
+        <>
+          آزمون نوشتاری: <bdi>{deck.name}</bdi>
+        </>
+      }
+      actions={<BackToDeckLink deckId={deck.id} />}
     />
   );
 
@@ -47,7 +51,7 @@ function QuizView({ deck }: { deck: Deck }) {
     return (
       <>
         {header}
-        <QuizStart deck={deck} cardCount={cardCount} onStart={start} />
+        <QuizStart cardCount={cardCount} onStart={start} />
       </>
     );
   }
@@ -63,7 +67,7 @@ function QuizView({ deck }: { deck: Deck }) {
     return (
       <>
         {header}
-        <QuizResultView deckId={deck.id} result={result} onRestart={start} />
+        <QuizResultView result={result} onRestart={start} />
       </>
     );
   }

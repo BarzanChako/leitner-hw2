@@ -1,3 +1,4 @@
+import text from '../styles/text.module.css';
 import styles from './Switch.module.css';
 
 interface Props {
@@ -20,7 +21,7 @@ export function Switch({ label, hint, checked, onChange }: Props) {
       />
       <span className={styles.text}>
         <span className={styles.label}>{label}</span>
-        {hint && <span className={styles.hint}>{hint}</span>}
+        {hint && <span className={text.hint}>{hint}</span>}
       </span>
     </label>
   );

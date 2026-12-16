@@ -44,7 +44,7 @@ function DeckView({ deck }: { deck: Deck }) {
   return (
     <>
       <PageHeader
-        title={deck.name}
+        title={<bdi>{deck.name}</bdi>}
         subtitle={`${formatNumber(cards.length)} کارت · ${formatNumber(dueCount)} سررسیده`}
         actions={
           <>
@@ -128,7 +128,7 @@ function DeckView({ deck }: { deck: Deck }) {
         }}
         onCancel={() => setDeletingId(null)}
       >
-        {deleting && <p>کارت «{getCardQuestion(deleting)}» برای همیشه حذف می‌شود.</p>}
+        {deleting && <p>کارت «<bdi>{getCardQuestion(deleting)}</bdi>» برای همیشه حذف می‌شود.</p>}
         {deleteCount > 1 && (
           <p>
             این کارت جای خالی است؛ متن آن و هر {formatNumber(deleteCount)} کارتِ ساخته‌شده از آن با هم حذف

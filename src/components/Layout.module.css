@@ -20,6 +20,21 @@
   padding-block: var(--space-2);
 }
 
+.brandRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* The badge is small; the link around it keeps a full-size tap target. */
+.modeLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+}
+
 .brand {
   font-size: var(--fs-lg);
   font-weight: 700;

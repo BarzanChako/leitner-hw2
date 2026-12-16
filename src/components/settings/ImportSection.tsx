@@ -4,23 +4,27 @@ import { messages } from '../../logic/messages';
 import { hasUnfinishedSession } from '../../logic/session';
 import { parseImportFile } from '../../logic/validate';
 import { useAppData } from '../../state/useAppData';
+import text from '../../styles/text.module.css';
 import type { ExportData } from '../../types';
 import { Alert } from '../Alert';
+import { buttonClass } from '../buttonClass';
 import { ConfirmDialog } from '../ConfirmDialog';
 import styles from './Settings.module.css';
 
+/** Every state after a file is chosen keeps its name, so it can be shown next to the button. */
 type ImportState =
   | { kind: 'idle' }
-  | { kind: 'reading' }
-  | { kind: 'error'; message: string }
-  | { kind: 'confirm'; file: ExportData }
-  | { kind: 'done'; decks: number; cards: number };
+  | { kind: 'reading'; fileName: string }
+  | { kind: 'error'; fileName: string; message: string }
+  | { kind: 'confirm'; fileName: string; file: ExportData }
+  | { kind: 'done'; fileName: string; decks: number; cards: number };
 
 /** Choose a JSON file → validate fully → confirm replacing all data → import. */
 export function ImportSection() {
   const { data, importData } = useAppData();
   const [state, setState] = useState<ImportState>({ kind: 'idle' });
   const inputId = useId();
+  const fileNameId = `${inputId}-name`;
 
   const readFile = async (input: HTMLInputElement) => {
     const file = input.files?.item(0) ?? null;
@@ -28,31 +32,44 @@ export function ImportSection() {
     input.value = '';
     if (file === null) return;
 
-    setState({ kind: 'reading' });
+    const fileName = file.name;
+    setState({ kind: 'reading', fileName });
     let text: string;
     try {
       text = await file.text();
     } catch {
-      setState({ kind: 'error', message: messages.importReadFailed });
+      setState({ kind: 'error', fileName, message: messages.importReadFailed });
       return;
     }
     const result = parseImportFile(text);
-    setState(result.ok ? { kind: 'confirm', file: result.value } : { kind: 'error', message: result.error });
+    setState(
+      result.ok
+        ? { kind: 'confirm', fileName, file: result.value }
+        : { kind: 'error', fileName, message: result.error },
+    );
   };
 
-  const pending = state.kind === 'confirm' ? state.file : null;
+  const confirming = state.kind === 'confirm' ? state : null;
+  const pending = confirming?.file ?? null;
 
   return (
     <div className={styles.stack}>
       <div className={styles.fileField}>
-        <label htmlFor={inputId}>انتخاب فایل JSON</label>
         <input
           id={inputId}
           type="file"
+          className={styles.fileInput}
           accept=".json,application/json"
           disabled={state.kind === 'reading'}
+          aria-describedby={fileNameId}
           onChange={(e) => void readFile(e.currentTarget)}
         />
+        <label htmlFor={inputId} className={buttonClass('secondary', 'md')}>
+          انتخاب فایل JSON
+        </label>
+        <span id={fileNameId} className={`${text.hint} ${styles.fileName}`}>
+          {state.kind === 'idle' ? 'فایلی انتخاب نشده است.' : <bdi>{state.fileName}</bdi>}
+        </span>
       </div>
 
       {state.kind === 'reading' && (
@@ -76,9 +93,10 @@ export function ImportSection() {
         title="جایگزینی همه داده‌ها"
         confirmLabel="جایگزین کن"
         onConfirm={() => {
-          if (pending === null) return;
-          importData(pending);
-          setState({ kind: 'done', decks: pending.decks.length, cards: pending.cards.length });
+          if (confirming === null) return;
+          const { file, fileName } = confirming;
+          importData(file);
+          setState({ kind: 'done', fileName, decks: file.decks.length, cards: file.cards.length });
         }}
         onCancel={() => setState({ kind: 'idle' })}
       >

@@ -3,21 +3,37 @@
   gap: var(--space-3);
 }
 
-.hint {
-  font-size: var(--fs-sm);
-  color: var(--color-muted);
-}
-
 .fileField {
-  display: grid;
-  gap: var(--space-1);
-  font-size: var(--fs-sm);
-  font-weight: 600;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
 }
 
-.fileField input {
-  max-width: 100%;
-  font-weight: normal;
+/* The native input stays in the page (keyboard, screen readers, click via its label) but is not
+   drawn: its button text comes from the browser language, not Persian. The label is the visible button. */
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.fileInput:focus-visible + label {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.fileInput:disabled + label {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.fileName {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .loading {

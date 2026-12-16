@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import text from '../styles/text.module.css';
 import styles from './TextField.module.css';
 
 interface Props {
@@ -37,6 +38,7 @@ export function TextField({
     value,
     autoFocus,
     className: styles.input,
+    dir: 'auto',
     'aria-invalid': error ? true : undefined,
     'aria-describedby': describedBy || undefined,
   };
@@ -47,7 +49,7 @@ export function TextField({
         {label}
       </label>
       {hint && (
-        <p id={hintId} className={styles.hint}>
+        <p id={hintId} className={text.hint}>
           {hint}
         </p>
       )}

@@ -1,4 +1,4 @@
-import { ButtonLink } from '../components/Button';
+import { BackToDeckLink } from '../components/BackToDeckLink';
 import { PageHeader } from '../components/PageHeader';
 import { RequireDeck } from './RequireDeck';
 import { StudyResult } from '../components/study/StudyResult';
@@ -19,8 +19,12 @@ function StudyView({ deck }: { deck: Deck }) {
   return (
     <>
       <PageHeader
-        title={`مطالعه: ${deck.name}`}
-        actions={<ButtonLink to={`/decks/${deck.id}`} size="small">بازگشت به مجموعه</ButtonLink>}
+        title={
+          <>
+            مطالعه: <bdi>{deck.name}</bdi>
+          </>
+        }
+        actions={<BackToDeckLink deckId={deck.id} />}
       />
       {session === null ? (
         <StudyStart deck={deck} />

@@ -44,7 +44,9 @@ export function QuizQuestion({ card, answer, isLast, onSubmit, onNext }: Props) 
     <article className={studyStyles.card}>
       <div className={studyStyles.face}>
         <p className={studyStyles.faceLabel}>سوال</p>
-        <p className={studyStyles.question}>{getCardQuestion(card)}</p>
+        <p className={studyStyles.question} dir="auto">
+          {getCardQuestion(card)}
+        </p>
       </div>
 
       {answer === undefined ? (

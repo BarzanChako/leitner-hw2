@@ -17,10 +17,16 @@ interface Props {
 export function CardSummary({ card, now, deck }: Props) {
   return (
     <div className={styles.content}>
-      <p className={styles.title}>{getCardQuestion(card)}</p>
-      <p>{getCardAnswer(card)}</p>
+      <p className={styles.title} dir="auto">
+        {getCardQuestion(card)}
+      </p>
+      <p dir="auto">{getCardAnswer(card)}</p>
       <p className={styles.meta}>
-        {deck && <Link to={`/decks/${deck.id}`}>{deck.name}</Link>}
+        {deck && (
+          <Link to={`/decks/${deck.id}`}>
+            <bdi>{deck.name}</bdi>
+          </Link>
+        )}
         {card.kind === 'cloze' && <Badge tone="neutral">جای خالی</Badge>}
         <span>جعبه {formatNumber(card.box)}</span>
         {isDue(card, now) ? (

@@ -14,16 +14,16 @@ export function QuizAnswerDetails({ question, userAnswer, correctAnswer }: Props
       {question !== undefined && (
         <p>
           <span className={styles.muted}>سوال: </span>
-          {question}
+          <bdi>{question}</bdi>
         </p>
       )}
       <p>
         <span className={styles.muted}>پاسخ شما: </span>
-        {userAnswer.trim() === '' ? '(خالی)' : userAnswer}
+        {userAnswer.trim() === '' ? '(خالی)' : <bdi>{userAnswer}</bdi>}
       </p>
       <p>
         <span className={styles.muted}>پاسخ درست: </span>
-        {correctAnswer}
+        <bdi>{correctAnswer}</bdi>
       </p>
     </>
   );

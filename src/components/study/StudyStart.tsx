@@ -36,7 +36,6 @@ export function StudyStart({ deck }: Props) {
     return (
       <EmptyState title={nextDueAt === null ? 'این مجموعه هنوز کارتی ندارد' : 'کارت سررسیده‌ای نیست'}>
         {nextDueAt !== null && <p>مرور بعدی: {formatDateTime(nextDueAt)}</p>}
-        <ButtonLink to={`/decks/${deck.id}`}>بازگشت به مجموعه</ButtonLink>
       </EmptyState>
     );
   }
@@ -55,7 +54,7 @@ export function StudyStart({ deck }: Props) {
       {other && otherStats ? (
         <>
           <Alert variant="warning">
-            یک جلسه نیمه‌تمام در مجموعه «{otherDeckName}» دارید (
+            یک جلسه نیمه‌تمام در مجموعه «<bdi>{otherDeckName}</bdi>» دارید (
             {formatNumber(otherStats.answered)} از {formatNumber(otherStats.total)}{' '}
             کارت پاسخ داده شده). فقط یک جلسه نیمه‌تمام می‌تواند وجود داشته باشد.
           </Alert>
@@ -87,7 +86,7 @@ export function StudyStart({ deck }: Props) {
         onCancel={() => setConfirmingDiscard(false)}
       >
         <p>
-          جلسه نیمه‌تمام مجموعه «{otherDeckName}» کنار گذاشته می‌شود. پاسخ‌هایی که داده‌اید روی
+          جلسه نیمه‌تمام مجموعه «<bdi>{otherDeckName}</bdi>» کنار گذاشته می‌شود. پاسخ‌هایی که داده‌اید روی
           کارت‌ها ثبت شده‌اند و از بین نمی‌روند.
         </p>
       </ConfirmDialog>

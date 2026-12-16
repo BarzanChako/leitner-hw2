@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import styles from './PageHeader.module.css';
 
 interface Props {
-  title: string;
+  title: ReactNode;
   subtitle?: ReactNode;
   /** Buttons or links shown next to the title. */
   actions?: ReactNode;
