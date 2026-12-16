@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>گزارش تمرین دوم برنامه‌سازی وب — جعبه لایتنر</title>
+<style>
+  @page { size: A4; margin: 15mm; }
+
+  body {
+    margin: 0;
+    font-family: Vazirmatn, Tahoma, sans-serif;
+    font-size: 11pt;
+    line-height: 1.6;
+    color: #1f2430;
+  }
+
+  h1 { font-size: 16pt; margin: 0 0 2pt; }
+  h2 { font-size: 13pt; margin: 12pt 0 4pt; break-after: avoid; }
+  p { margin: 0 0 6pt; }
+  ul, ol { margin: 0 0 6pt; padding-inline-start: 18pt; }
+  li { margin-bottom: 2pt; }
+  li > ul { margin: 2pt 0 0; }
+  .meta { color: #4a5160; margin-bottom: 8pt; }
+
+  /* Code, file names and URLs stay left-to-right inside the Persian text. */
+  code, .ltr {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+  code {
+    font-family: Menlo, Consolas, monospace;
+    font-size: 0.86em;
+    background: #f1f3f6;
+    padding: 0 2pt;
+    border-radius: 2pt;
+  }
+  a { color: #2f5bd3; text-decoration: none; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 4pt 0 8pt;
+    break-inside: avoid;
+  }
+  th, td {
+    border: 1px solid #9aa1ad;
+    padding: 2pt 6pt;
+    text-align: start;
+    vertical-align: top;
+  }
+  th { background: #eef1f7; }
+
+  .figures {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8pt;
+    margin: 6pt 0 8pt;
+  }
+  figure {
+    margin: 0;
+    padding: 4pt;
+    border: 1px solid #c9ced8;
+    break-inside: avoid;
+  }
+  figure img {
+    display: block;
+    width: 100%;
+    height: 50mm;
+    object-fit: contain;
+    object-position: top;
+  }
+  figure.single {
+    width: 50%;
+    margin: 4pt 0 8pt;
+  }
+  figure.single img { height: 45mm; }
+
+  figcaption {
+    margin-top: 3pt;
+    font-size: 9pt;
+    text-align: center;
+    color: #4a5160;
+  }
+
+  @media screen {
+    body { max-width: 180mm; margin: 10mm auto; padding: 0 8mm; }
+  }
+</style>
+</head>
+<body>
+
+<h1>گزارش تمرین دوم برنامه‌سازی وب — جعبه لایتنر</h1>
+<p class="meta">نام: بارزان نورانی — شماره دانشجویی: 402170251 — <a class="ltr" href="https://github.com/BarzanChako/leitner-hw2">https://github.com/BarzanChako/leitner-hw2</a></p>
+
+<h2>۱. خلاصه</h2>
+<p>یک وب‌اپ فلش‌کارت با روش جعبه لایتنر، با React و TypeScript، کاملاً سمت کاربر و با ذخیره در LocalStorage. همه قابلیت‌های اجباری و هر دو قابلیت امتیازی (Undo/Redo و آزمون نوشتاری) پیاده شده‌اند. ۱۹۶ تست واحد (Vitest) دارد. <span class="ltr">typecheck</span>، <span class="ltr">lint</span> و build بدون خطا هستند و در کد هیچ <code>any</code>، cast با <code>as</code> (به‌جز <code>as const</code>) یا <code>@ts-ignore</code> وجود ندارد. رابط کاربری فارسی و راست‌به‌چپ است.</p>
+
+<h2>۲. ساختار داده و دلیل انتخاب آن</h2>
+<p>همه تایپ‌ها در <code>src/types.ts</code> هستند.</p>
+<ul>
+  <li><strong><code>AppData</code></strong> کل داده ذخیره‌شده است: <code>version</code>، <code>decks</code>، <code>cards</code>، <code>settings</code> و <code>session</code> (یا <code>null</code>). همه زیر یک کلید LocalStorage ذخیره می‌شوند. دلیل: هر تغییر یک‌جا و یکپارچه ذخیره می‌شود، فایل خروجی JSON همان شکل را دارد، و برای داده ذخیره‌شده و فایل ورودی یک مسیر اعتبارسنجی کافی است.</li>
+  <li><strong><code>Box = 1 | 2 | 3 | 4 | 5</code></strong> یک نوع literal است، نه <code>number</code>. بنابراین جعبه ۰ یا ۶ در کد قابل نوشتن نیست و جعبه بعدی از یک جدول (<code>Record&lt;Box, Box&gt;</code>) خوانده می‌شود، بدون محاسبه و بدون cast.</li>
+  <li><strong><code>Flashcard = BasicCard | ClozeCard</code></strong> یک union با فیلد <code>kind</code> است. هر دو نوع <code>box</code> و <code>nextReviewAt</code> (عدد میلی‌ثانیه) دارند. با بررسی <code>card.kind</code> نوع کارت بدون cast مشخص می‌شود و کارت نمی‌تواند «نیمه عادی، نیمه جای خالی» باشد.</li>
+  <li><strong>کارت جای خالی</strong> متن کامل (با <code>[[ ]]</code>)، شناسه متن مشترک (<code>noteId</code>) و متن جای خالی خودش را نگه می‌دارد. سوال آن ذخیره نمی‌شود و هر بار از متن ساخته می‌شود. هویت هر کارت متن جای خالی آن است؛ به همین دلیل با ویرایش متن، کارت‌هایی که جای خالی‌شان باقی مانده همان شناسه، جعبه و زمان مرور را نگه می‌دارند.</li>
+  <li><strong><code>StudySession</code></strong> شامل <code>queue</code> (شناسه کارت‌های پاسخ‌نداده؛ اولی کارت فعلی است)، <code>answers</code>، <code>timed</code>، <code>startedAt</code> و <code>endedAt</code> است. هر پاسخ (<code>SessionAnswer</code>) جعبه و زمان مرور قبل از پاسخ و زمان مرور بعد از پاسخ را نگه می‌دارد. دلیل:
+    <ul>
+      <li>بعد از رفرش، جلسه دقیقاً از <code>queue[0]</code> با همان پاسخ‌ها ادامه پیدا می‌کند.</li>
+      <li>Undo فقط آخرین پاسخ را برمی‌دارد و وضعیت قبلی کارت را برمی‌گرداند؛ Redo همان پاسخ ذخیره‌شده را دوباره اعمال می‌کند، حتی اگر بین آن دو، تنظیم روز/دقیقه عوض شده باشد.</li>
+      <li>شاخص «تعداد کارت‌هایی که جعبه‌شان عوض شد» از روی همین پاسخ‌ها محاسبه می‌شود.</li>
+    </ul>
+  </li>
+  <li><strong>چیزهایی که عمداً ذخیره نمی‌شوند:</strong> آمار جلسه، فهرست فیلترشده، تعداد کارت‌های سررسیده، زمان پایان تایمر، باز بودن پاسخ و تاریخچه Undo. همه از داده اصلی محاسبه می‌شوند یا فقط در حافظه‌اند. این باعث می‌شود داده تکراری که ممکن است با داده اصلی ناهماهنگ شود وجود نداشته باشد، و رفتارهایی که صورت تمرین خواسته (شروع دوباره تایمر و پاک شدن تاریخچه Undo بعد از رفرش) خودبه‌خود درست باشند.</li>
+</ul>
+
+<h2>۳. جداسازی منطق لایتنر از رابط کاربری</h2>
+<p>پروژه چهار لایه دارد:</p>
+<table>
+  <thead><tr><th>لایه</th><th>مسیر</th><th>مسئولیت</th></tr></thead>
+  <tbody>
+    <tr><td>منطق</td><td><code>src/logic/</code></td><td>تابع‌های خالص: لایتنر، جلسه، تایمر، Undo، جای خالی، فیلتر، آزمون، اعتبارسنجی</td></tr>
+    <tr><td>ذخیره</td><td><code>src/storage/</code></td><td>فقط خواندن و نوشتن LocalStorage</td></tr>
+    <tr><td>state</td><td><code>src/state/</code></td><td>Context داده و hookها؛ تنها جایی که <code>Date.now()</code> (به‌جز نام فایل خروجی JSON)، شناسه تصادفی و storage صدا زده می‌شوند</td></tr>
+    <tr><td>رابط</td><td><code>src/pages/</code>، <code>src/components/</code></td><td>فقط نمایش؛ تابع‌های منطق را صدا می‌زند و دوباره پیاده نمی‌کند</td></tr>
+  </tbody>
+</table>
+<ul>
+  <li>منطق لایتنر در <code>src/logic/leitner.ts</code> است: <code>nextBox</code>، <code>applyAnswer</code> (کارت جدید برمی‌گرداند و ورودی را تغییر نمی‌دهد)، <code>isDue</code> و <code>initialLeitnerState</code>. «اکنون» و «واحد روز یا دقیقه» ورودی تابع هستند، پس منطق بدون مرورگر و با زمان ثابت تست می‌شود.</li>
+  <li>قبل از نوشتن تابع، جدول ۵ جعبه × پاسخ درست/غلط را در PRD نوشتم. تست‌ها همین ۱۰ ردیف را در هر دو حالت روز و دقیقه (۲۰ حالت) بررسی می‌کنند و عدد میلی‌ثانیه‌ها را مستقیم می‌نویسند، نه از ثابت‌های خود کد، تا اشتباه کد در تست تکرار نشود.</li>
+  <li>تابع‌هایی که ممکن است شکست بخورند به‌جای پرتاب خطا یک <code>Result</code> با پیام فارسی برمی‌گردانند.</li>
+  <li>جلوگیری از ثبت دوباره پاسخ هم در منطق است و هم در رابط: <code>answerCard</code> هر کارتی جز <code>queue[0]</code> را رد می‌کند، و در رابط یک قفل هم‌زمان مشترک بین دکمه‌ها و پایان زمان وجود دارد.</li>
+</ul>
+
+<h2>۴. وابستگی‌ها و دلیل هر کدام</h2>
+<ul>
+  <li><strong><code>react-router</code></strong>: برنامه شش صفحه دارد؛ هر صفحه آدرس واقعی دارد، دکمه back کار می‌کند و جست‌وجو و فیلتر صفحه همه کارت‌ها در URL می‌مانند.</li>
+  <li><strong><code>vitest</code></strong> (فقط در توسعه): تست تابع‌های خالص منطق بدون مرورگر. در build نهایی نیست.</li>
+  <li><strong>اضافه نکردم:</strong> کتابخانه فرم (فرم‌ها ساده‌اند و اعتبارسنجی در <code>src/logic</code> است)، کتابخانه انیمیشن (چرخش کارت با CSS است و با <code>prefers-reduced-motion</code> خاموش می‌شود) و کتابخانه state (یک Context کافی است). سه پکیج devtools که از قالب Vite مانده بود را حذف کردم.</li>
+  <li><strong>npm به‌جای pnpm:</strong> همراه Node نصب است و <code>package-lock.json</code> در مخزن ثبت شده است.</li>
+</ul>
+
+<h2>۵. روند واقعی کار با ایجنت</h2>
+<p>ایجنت کدنویسی Claude Code در VS Code بود. برای برنامه‌ریزی مراحل، نوشتن پرامپت‌ها و بررسی پلن‌های ایجنت از Claude در محیط چت کمک گرفتم. با اجازه دستیار آموزشی، PRD و AGENTS.md با کمک هوش مصنوعی نوشته شدند؛ ایجنت قبل از شروع کد آن‌ها را نقد کرد و پنج ابهام پیدا کرد (نگه داشتن نتیجه جلسه بعد از رفرش، جزئیات Undo/Redo، یکسان‌سازی حروف در جست‌وجو، ویرایش کارت جای خالی، قواعد فایل ورودی). جواب‌ها را در بخش «تصمیم‌های تکمیلی» PRD نوشتم و جدا کامیت کردم.</p>
+<p>روال هر مرحله: پرامپت مرحله ← ایجنت پلن و فایل‌ها را می‌گوید و منتظر «go» می‌ماند ← پلن را بررسی می‌کنم و به سؤال‌هایش جواب می‌دهم ← پیاده‌سازی ← <span class="ltr">typecheck</span>، <span class="ltr">lint</span>، تست و build ← تست دستی در Chrome ← یک کامیت با پیام مشخص.</p>
+<table>
+  <thead><tr><th>مرحله</th><th>درخواست اصلی</th></tr></thead>
+  <tbody>
+    <tr><td>۱</td><td>تایپ‌ها، منطق لایتنر و تست جدول</td></tr>
+    <tr><td>۲</td><td>اعتبارسنجی داده خراب، ذخیره‌سازی، Context</td></tr>
+    <tr><td>۳</td><td>روتر، استایل پایه، صفحه مجموعه‌ها و کارت‌ها</td></tr>
+    <tr><td>۴</td><td>جلسه مطالعه و ادامه بعد از رفرش؛ بعد حالت زمان‌دار و Undo/Redo</td></tr>
+    <tr><td>۵</td><td>جست‌وجو و فیلتر، ورود و خروج JSON</td></tr>
+    <tr><td>۶</td><td>کارت جای خالی؛ بعد آزمون نوشتاری</td></tr>
+    <tr><td>۷</td><td>بازبینی کل کد (تایپ، لایه‌ها، تکرار، کد مرده)، بعد اصلاحات ظاهری</td></tr>
+  </tbody>
+</table>
+<p>چند تصمیمی که در بررسی پلن‌ها گرفتم:</p>
+<ul>
+  <li>ایجنت پیشنهاد داد ذخیره داخل خود اکشن‌ها انجام شود نه در <code>useEffect</code>؛ وگرنه همان لحظه بارگذاری، داده خراب قبل از دیدن پیام خطا با داده خالی جایگزین می‌شد. قبول کردم.</li>
+  <li>تایمر کارت جدید فقط وقتی شروع شود که تب دیده می‌شود؛ وگرنه در تب پس‌زمینه همه کارت‌ها یکی‌یکی بدون دیده شدن وقتشان تمام می‌شد.</li>
+  <li>در React Router نسخه جدید، به‌روزرسانی آدرس در transition انجام می‌شود و جعبه جست‌وجویی که از URL خوانده شود ممکن است حروف را گم کند. با <code>useTransitions={false}</code> آدرس تنها منبع حقیقت ماند.</li>
+  <li>بازبینی مرحله ۷ را دو کامیت کردم (بازسازی بدون تغییر ظاهر، سپس اصلاحات ظاهری) تا هر کامیت یک کار باشد.</li>
+</ul>
+
+<h2>۶. اشتباه‌های ایجنت و راه‌حل</h2>
+<ol>
+  <li><strong>پنجره تأیید دو بار عمل می‌کرد.</strong> در مرحله ۳، کامپوننت <code>ConfirmDialog</code> بعد از «تأیید» و بسته شدن، رویداد <code>close</code> عنصر <code>&lt;dialog&gt;</code> را می‌گرفت و <code>onCancel</code> را هم صدا می‌زد. در حذف‌ها اثری دیده نمی‌شد، اما در مرحله ۵ پیام موفقیت ورود فایل را بلافاصله پاک می‌کرد. راه‌حل: پنجره فقط با prop <code>open</code> کنترل می‌شود و فقط Esc (رویداد <code>cancel</code>) <code>onCancel</code> را صدا می‌زند. این اشتباه را در بخش «اشتباه‌های تکراری» AGENTS.md ثبت کردم.</li>
+  <li><strong>پیام اشتباه هنگام حذف مجموعه.</strong> بررسی «آیا جلسه نیمه‌تمام هست؟» در سه کامپوننت جدا نوشته شده بود و یکی از آن‌ها <code>endedAt</code> را چک نمی‌کرد؛ برای مجموعه‌ای با جلسه تمام‌شده هم می‌گفت «جلسه نیمه‌تمام حذف می‌شود». در بازبینی مرحله ۷ پیدا شد. راه‌حل: یک تابع <code>getUnfinishedSession</code> در <code>src/logic</code> با تست، که هر سه جا از آن استفاده می‌کنند. این نشان داد کد تکراری فقط مشکل ظاهری نیست و منبع باگ است.</li>
+  <li><strong>جهت متن انگلیسی.</strong> از مرحله ۳ متن کارت‌ها جهت راست‌به‌چپ صفحه را به ارث می‌برد و «<span class="ltr">What is this?</span>» به شکل «<span class="ltr" dir="ltr">?What is this</span>» نمایش داده می‌شد؛ برای اپ لغت انگلیسی مهم است. راه‌حل: <code>dir="auto"</code> روی متن‌های کاربر و همه فیلدهای متنی و <code>&lt;bdi&gt;</code> دور نام‌ها داخل جمله‌های فارسی. با مجموعه‌ای به نام <code>Hello?</code> دستی بررسی شد.</li>
+</ol>
+<figure class="single">
+  <img src="images/08-bidi.jpg" alt="متن انگلیسی بعد از اصلاح جهت">
+  <figcaption>متن انگلیسی بعد از اصلاح جهت</figcaption>
+</figure>
+<p>اشتباه‌های خودم که در این روند پیدا شد:</p>
+<ul>
+  <li>در پرامپت README حداقل نسخه Node را 20.19 نوشتم؛ ایجنت دید Vitest 5 حداقل 22.12 می‌خواهد و عدد درست را نوشت.</li>
+  <li>در تست دستی، بعد از تست «داده خراب» تنظیمات هم پاک شده بود و حالت آزمایشی بی‌صدا خاموش شد؛ کارت‌ها برای فردا زمان‌بندی شدند و فکر کردم باگ است. برای جلوگیری از این سردرگمی، نشان «حالت آزمایشی» به سربرگ اضافه شد.</li>
+</ul>
+
+<h2>۷. تست‌ها</h2>
+<ul>
+  <li><strong>خودکار:</strong> ۱۹۶ تست Vitest در ۱۲ فایل، همه در <code>src/logic</code>: جدول لایتنر، جلسه و ثبت یک‌باره پاسخ، تایمر، Undo/Redo، جای خالی، اعتبارسنجی داده خراب و فایل ورودی، جست‌وجو، آزمون نوشتاری.</li>
+  <li><strong>دستی:</strong> هر ۸ سناریوی بخش ۶ صورت تمرین را روی نسخه نهایی، از LocalStorage خالی، در Chrome اجرا کردم.</li>
+</ul>
+
+<div class="figures">
+  <figure>
+    <img src="images/01-session-result.jpg" alt="نتیجه جلسه کامل در حالت آزمایشی">
+    <figcaption>نتیجه جلسه کامل در حالت آزمایشی</figcaption>
+  </figure>
+  <figure>
+    <img src="images/02-timed-warning.jpg" alt="هشدار ۵ ثانیه آخر در حالت زمان‌دار">
+    <figcaption>هشدار ۵ ثانیه آخر در حالت زمان‌دار</figcaption>
+  </figure>
+  <figure>
+    <img src="images/06-resume-after-refresh.jpg" alt="ادامه جلسه بعد از رفرش (بازگردانی غیرفعال است)">
+    <figcaption>ادامه جلسه بعد از رفرش (بازگردانی غیرفعال است)</figcaption>
+  </figure>
+  <figure>
+    <img src="images/03-broken-data.jpg" alt="پیام خطای داده خراب در LocalStorage">
+    <figcaption>پیام خطای داده خراب در LocalStorage</figcaption>
+  </figure>
+  <figure>
+    <img src="images/04-import-error.jpg" alt="خطای ورود فایل JSON نامعتبر">
+    <figcaption>خطای ورود فایل JSON نامعتبر</figcaption>
+  </figure>
+  <figure>
+    <img src="images/05-search-mobile.jpg" alt="جست‌وجو و فیلتر هم‌زمان در عرض موبایل">
+    <figcaption>جست‌وجو و فیلتر هم‌زمان در عرض موبایل</figcaption>
+  </figure>
+  <figure>
+    <img src="images/07-checks.jpg" alt="۱۹۶ تست موفق و build بدون خطا (build شامل typecheck است)">
+    <figcaption>۱۹۶ تست موفق و build بدون خطا (build شامل typecheck است)</figcaption>
+  </figure>
+</div>
+
+<h2>۸. محدودیت‌ها</h2>
+<ul>
+  <li>تست دستی فقط در Chrome انجام شد.</li>
+  <li>رابط کاربری تست خودکار ندارد، چون نیاز به وابستگی جدید (محیط DOM) داشت.</li>
+  <li>تاریخچه Undo/Redo طبق صورت تمرین با رفرش پاک می‌شود.</li>
+</ul>
+
+</body>
+</html>
