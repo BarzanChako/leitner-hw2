@@ -1,0 +1,44 @@
+.feedback {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  border-inline-start: 4px solid;
+}
+
+.feedback:focus {
+  outline: none;
+}
+
+.right {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+}
+
+.wrongAnswer {
+  background: var(--color-danger-soft);
+  border-color: var(--color-danger);
+}
+
+.verdict {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+.mistakes {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.mistake {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  background: var(--color-bg);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}

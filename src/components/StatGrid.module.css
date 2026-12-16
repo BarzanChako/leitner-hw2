@@ -1,0 +1,23 @@
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-3);
+}
+
+.stat {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  background: var(--color-bg);
+  border-radius: var(--radius);
+}
+
+.statValue {
+  font-size: var(--fs-xl);
+  font-weight: 700;
+}
+
+.statLabel {
+  font-size: var(--fs-sm);
+  color: var(--color-muted);
+}

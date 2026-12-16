@@ -4,6 +4,7 @@ import { useAppData } from '../../state/useAppData';
 import type { StudySession } from '../../types';
 import { Button, ButtonLink } from '../Button';
 import { Panel } from '../Panel';
+import { StatGrid } from '../StatGrid';
 import styles from './Study.module.css';
 
 interface Props {
@@ -30,14 +31,7 @@ export function StudyResult({ session }: Props) {
   return (
     <Panel as="section" className={styles.stack}>
       <h2>{session.queue.length > 0 ? 'جلسه زودتر تمام شد' : 'جلسه تمام شد'}</h2>
-      <dl className={styles.stats}>
-        {items.map((item) => (
-          <div key={item.label} className={styles.stat}>
-            <dt className={styles.statLabel}>{item.label}</dt>
-            <dd className={styles.statValue}>{item.value}</dd>
-          </div>
-        ))}
-      </dl>
+      <StatGrid items={items} />
       <div className={styles.actions}>
         <ButtonLink to={`/decks/${session.deckId}`}>بازگشت به مجموعه</ButtonLink>
         <Button variant="primary" onClick={discardSession}>

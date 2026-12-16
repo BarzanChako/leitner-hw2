@@ -29,6 +29,9 @@ export const messages = {
   clozeDuplicate: (blank: string) => `جای خالی «${blank}» دو بار آمده است.`,
   noteNotFound: 'متن این کارت جای خالی پیدا نشد.',
 
+  quizFinished: 'آزمون تمام شده است.',
+  quizNotCurrentCard: 'این سوال، سوال فعلی آزمون نیست یا قبلاً پاسخ داده شده است.',
+
   storageUnavailable: 'دسترسی به حافظه مرورگر ممکن نیست. داده‌ها ذخیره نمی‌شوند.',
   storageSaveFailed: 'ذخیره در حافظه مرورگر انجام نشد.',
   storedJsonBroken: 'داده ذخیره‌شده خراب بود. برنامه با داده خالی شروع شد.',

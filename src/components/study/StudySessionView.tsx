@@ -7,6 +7,7 @@ import { Alert } from '../Alert';
 import { Button } from '../Button';
 import { ConfirmDialog } from '../ConfirmDialog';
 import { Panel } from '../Panel';
+import { ProgressLine } from '../ProgressLine';
 import styles from './Study.module.css';
 import { StudyCard } from './StudyCard';
 
@@ -42,16 +43,14 @@ export function StudySessionView({ session }: Props) {
 
   return (
     <section className={styles.stack} aria-label="جلسه مطالعه">
-      <div className={styles.progress}>
-        <span>
-          کارت {formatNumber(stats.answered + 1)} از {formatNumber(stats.total)}
-        </span>
-        <span className={styles.progressCounts}>
-          <span className={styles.correct}>درست: {formatNumber(stats.correct)}</span>
-          <span className={styles.wrong}>غلط: {formatNumber(stats.wrong)}</span>
-          {session.timed && <span className={styles.modeBadge}>زمان‌دار</span>}
-        </span>
-      </div>
+      <ProgressLine
+        label="کارت"
+        position={stats.answered + 1}
+        total={stats.total}
+        correct={stats.correct}
+        wrong={stats.wrong}
+        badge={session.timed ? 'زمان‌دار' : undefined}
+      />
 
       {error && <Alert variant="error">{error}</Alert>}
 
