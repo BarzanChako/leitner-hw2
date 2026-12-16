@@ -13,3 +13,13 @@ export function formatNumber(n: number): string {
 export function formatDateTime(ms: number): string {
   return dateTimeFormat.format(ms);
 }
+
+/** Duration like «۲ دقیقه و ۵ ثانیه», or «۴۰ ثانیه» under a minute. */
+export function formatDuration(ms: number): string {
+  const totalSeconds = Math.max(0, Math.round(ms / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  if (minutes === 0) return `${formatNumber(seconds)} ثانیه`;
+  if (seconds === 0) return `${formatNumber(minutes)} دقیقه`;
+  return `${formatNumber(minutes)} دقیقه و ${formatNumber(seconds)} ثانیه`;
+}

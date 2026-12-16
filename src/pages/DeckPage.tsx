@@ -6,6 +6,7 @@ import { EmptyState } from '../components/EmptyState';
 import { PageHeader } from '../components/PageHeader';
 import { Panel } from '../components/Panel';
 import { RequireDeck } from '../components/RequireDeck';
+import { getCardAnswer, getCardQuestion } from '../logic/cards';
 import { formatDateTime, formatNumber } from '../logic/format';
 import { isDue } from '../logic/leitner';
 import { useAppData } from '../state/useAppData';
@@ -25,6 +26,7 @@ function DeckView({ deck }: { deck: Deck }) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const deleting = cards.find((c) => c.id === deletingId) ?? null;
+  const sessionOpenHere = data.session?.deckId === deck.id && data.session.endedAt === null;
 
   return (
     <>
@@ -34,7 +36,7 @@ function DeckView({ deck }: { deck: Deck }) {
         actions={
           <>
             <ButtonLink to={`/decks/${deck.id}/study`} variant="primary">
-              شروع مطالعه
+              {sessionOpenHere ? 'ادامه مطالعه' : 'شروع مطالعه'}
             </ButtonLink>
             <ButtonLink to={`/decks/${deck.id}/quiz`}>آزمون نوشتاری</ButtonLink>
           </>
@@ -96,25 +98,17 @@ function DeckView({ deck }: { deck: Deck }) {
         }}
         onCancel={() => setDeletingId(null)}
       >
-        {deleting && <p>کارت «{cardTexts(deleting).question}» برای همیشه حذف می‌شود.</p>}
+        {deleting && <p>کارت «{getCardQuestion(deleting)}» برای همیشه حذف می‌شود.</p>}
       </ConfirmDialog>
     </>
   );
 }
 
-/** Text shown for a card. Cloze cards show their raw text until the cloze step derives the question. */
-function cardTexts(card: Flashcard): { question: string; answer: string } {
-  return card.kind === 'basic'
-    ? { question: card.question, answer: card.answer }
-    : { question: card.text, answer: card.clozeAnswer };
-}
-
 function CardSummary({ card, now }: { card: Flashcard; now: number }) {
-  const { question, answer } = cardTexts(card);
   return (
     <div className={styles.content}>
-      <p className={styles.title}>{question}</p>
-      <p>{answer}</p>
+      <p className={styles.title}>{getCardQuestion(card)}</p>
+      <p>{getCardAnswer(card)}</p>
       <p className={styles.meta}>
         <span>جعبه {formatNumber(card.box)}</span>
         {isDue(card, now) ? (

@@ -1,5 +1,5 @@
 import { createContext } from 'react';
-import type { AppData, ExportData, IntervalUnit, Result } from '../types';
+import type { AnswerOutcome, AppData, ExportData, IntervalUnit, Result } from '../types';
 import type { BasicCardInput } from '../logic/cards';
 
 export interface AppDataContextValue {
@@ -24,6 +24,15 @@ export interface AppDataContextValue {
   addCard: (deckId: string, input: BasicCardInput) => Result<string>;
   editCard: (cardId: string, input: BasicCardInput) => Result<null>;
   deleteCard: (cardId: string) => Result<null>;
+  /** Fails if an unfinished session exists anywhere or nothing is due. */
+  startSession: (deckId: string, timed: boolean) => Result<null>;
+  /** Discards the current session and starts a new one in a single change. */
+  discardAndStartSession: (deckId: string, timed: boolean) => Result<null>;
+  /** Fails unless cardId is the current card of the open session. */
+  answerCard: (cardId: string, outcome: AnswerOutcome) => Result<null>;
+  endSession: () => Result<null>;
+  discardSession: () => void;
+
   setIntervalUnit: (unit: IntervalUnit) => void;
   /** Replaces decks and cards with an already validated file; clears the session. */
   importData: (imported: ExportData) => void;

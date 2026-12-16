@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { makeCard, makeData, makeDeck, makeSession, NOW } from '../test/fixtures';
-import type { AppData, Result } from '../types';
-import { addBasicCard, deleteCard, editBasicCard } from './cards';
+import type { AppData, ClozeCard, Result } from '../types';
+import { addBasicCard, deleteCard, editBasicCard, getCardAnswer, getCardQuestion } from './cards';
 
 function unwrap(result: Result<AppData>): AppData {
   if (!result.ok) throw new Error(`expected ok, got: ${result.error}`);
@@ -80,5 +80,20 @@ describe('deleteCard', () => {
 
   it('rejects a missing card', () => {
     expect(deleteCard(base, 'ghost').ok).toBe(false);
+  });
+});
+
+describe('getCardQuestion / getCardAnswer', () => {
+  it('uses question/answer for basic cards and text/clozeAnswer for cloze cards', () => {
+    const basic = makeCard({ question: 'Q', answer: 'A' });
+    const cloze: ClozeCard = {
+      ...makeCard(),
+      kind: 'cloze',
+      noteId: 'n1',
+      text: 'The [[sun]] is a star',
+      clozeAnswer: 'sun',
+    };
+    expect([getCardQuestion(basic), getCardAnswer(basic)]).toEqual(['Q', 'A']);
+    expect([getCardQuestion(cloze), getCardAnswer(cloze)]).toEqual(['The [[sun]] is a star', 'sun']);
   });
 });

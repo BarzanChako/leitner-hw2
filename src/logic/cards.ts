@@ -1,4 +1,4 @@
-import type { AppData, BasicCard, Result } from '../types';
+import type { AppData, BasicCard, Flashcard, Result } from '../types';
 import { initialLeitnerState } from './leitner';
 import { messages } from './messages';
 import { err, ok } from './result';
@@ -80,4 +80,14 @@ export function editBasicCard(
 export function deleteCard(data: AppData, cardId: string): Result<AppData> {
   if (!data.cards.some((c) => c.id === cardId)) return err(messages.cardNotFound);
   return ok(removeCards(data, new Set([cardId])));
+}
+
+/** Text shown as the card's question. Cloze cards show their raw text until the cloze step. */
+export function getCardQuestion(card: Flashcard): string {
+  return card.kind === 'basic' ? card.question : card.text;
+}
+
+/** Text shown as the card's answer. */
+export function getCardAnswer(card: Flashcard): string {
+  return card.kind === 'basic' ? card.answer : card.clozeAnswer;
 }
