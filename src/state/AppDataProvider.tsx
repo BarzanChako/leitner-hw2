@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { AppData, Result } from '../types';
 import { replaceWithImport, setSettings } from '../logic/appData';
@@ -9,17 +9,35 @@ import { loadData, saveData } from '../storage/storage';
 import { AppDataContext } from './appDataContext';
 import type { AppDataContextValue } from './appDataContext';
 
+const NOW_REFRESH_MS = 15_000;
+
 export function AppDataProvider({ children }: { children: ReactNode }) {
   const [loaded] = useState(loadData);
   const [data, setData] = useState<AppData>(loaded.data);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [now, setNow] = useState(Date.now);
   // Always the latest data, so two actions in the same tick never read stale state.
   const latest = useRef<AppData>(loaded.data);
+
+  // Clock for due checks. Each tick reads the real time, so missed ticks don't matter.
+  useEffect(() => {
+    const refresh = () => setNow(Date.now());
+    const intervalId = window.setInterval(refresh, NOW_REFRESH_MS);
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, []);
 
   /** Stores new data in memory and in localStorage. Called only on real changes. */
   const commit = useCallback((next: AppData) => {
     latest.current = next;
     setData(next);
+    setNow(Date.now());
     const saved = saveData(next);
     setSaveError(saved.ok ? null : saved.error);
   }, []);
@@ -37,6 +55,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AppDataContextValue>(
     () => ({
       data,
+      now,
       loadError: loaded.error,
       loadWarnings: loaded.warnings,
       saveError,
@@ -64,7 +83,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         commit(replaceWithImport(latest.current, imported));
       },
     }),
-    [data, loaded, saveError, run, commit],
+    [data, now, loaded, saveError, run, commit],
   );
 
   return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>;

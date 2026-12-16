@@ -1,5 +1,6 @@
-import type { AppData, Deck, Result } from '../types';
+import type { AppData, Deck, Flashcard, Result } from '../types';
 import { removeCards } from './cards';
+import { isDue } from './leitner';
 import { messages } from './messages';
 import { err, ok } from './result';
 
@@ -50,4 +51,27 @@ export function deleteDeck(data: AppData, deckId: string): Result<AppData> {
     decks: data.decks.filter((d) => d.id !== deckId),
     session: data.session?.deckId === deckId ? null : withoutCards.session,
   });
+}
+
+export interface DeckCounts {
+  total: number;
+  due: number;
+}
+
+export const NO_CARDS: DeckCounts = { total: 0, due: 0 };
+
+/** Total and due card counts per deck id. Decks without cards are absent (use NO_CARDS). */
+export function getDeckCounts(
+  cards: readonly Flashcard[],
+  now: number,
+): ReadonlyMap<string, DeckCounts> {
+  const counts = new Map<string, DeckCounts>();
+  for (const card of cards) {
+    const current = counts.get(card.deckId) ?? NO_CARDS;
+    counts.set(card.deckId, {
+      total: current.total + 1,
+      due: current.due + (isDue(card, now) ? 1 : 0),
+    });
+  }
+  return counts;
 }

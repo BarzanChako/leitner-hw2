@@ -4,6 +4,11 @@ import type { BasicCardInput } from '../logic/cards';
 
 export interface AppDataContextValue {
   data: AppData;
+  /**
+   * Current time for due checks. Refreshed every 15 s, when the tab becomes visible,
+   * and on every data change (so a card created just now is already due).
+   */
+  now: number;
   /** Set when stored data could not be read; the app started with empty data. */
   loadError: string | null;
   /** Items that were dropped or reset while loading. */

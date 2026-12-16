@@ -8,12 +8,24 @@ export interface BasicCardInput {
   answer: string;
 }
 
+export interface BasicCardFieldErrors {
+  question: string | null;
+  answer: string | null;
+}
+
+/** Per-field errors, so a form can show each one next to its field. */
+export function checkBasicInput(input: BasicCardInput): BasicCardFieldErrors {
+  return {
+    question: input.question.trim() === '' ? messages.questionEmpty : null,
+    answer: input.answer.trim() === '' ? messages.answerEmpty : null,
+  };
+}
+
 function validateBasicInput(input: BasicCardInput): Result<BasicCardInput> {
-  const question = input.question.trim();
-  const answer = input.answer.trim();
-  if (question === '') return err(messages.questionEmpty);
-  if (answer === '') return err(messages.answerEmpty);
-  return ok({ question, answer });
+  const errors = checkBasicInput(input);
+  if (errors.question !== null) return err(errors.question);
+  if (errors.answer !== null) return err(errors.answer);
+  return ok({ question: input.question.trim(), answer: input.answer.trim() });
 }
 
 /** Removes cards and drops them from the remaining queue of the open session. */

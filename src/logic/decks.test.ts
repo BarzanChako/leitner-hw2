@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { makeCard, makeData, makeDeck, makeSession, NOW } from '../test/fixtures';
 import type { AppData, Result } from '../types';
-import { addDeck, deleteDeck, renameDeck } from './decks';
+import { addDeck, deleteDeck, getDeckCounts, renameDeck } from './decks';
 
 function unwrap(result: Result<AppData>): AppData {
   if (!result.ok) throw new Error(`expected ok, got: ${result.error}`);
@@ -67,5 +67,20 @@ describe('deleteDeck', () => {
 
   it('rejects a missing deck', () => {
     expect(deleteDeck(base, 'ghost').ok).toBe(false);
+  });
+});
+
+describe('getDeckCounts', () => {
+  it('counts total and due cards per deck (nextReviewAt === now is due)', () => {
+    const cards = [
+      makeCard({ id: 'a', nextReviewAt: NOW }),
+      makeCard({ id: 'b', nextReviewAt: NOW + 1 }),
+      makeCard({ id: 'c', nextReviewAt: NOW - 1 }),
+      makeCard({ id: 'd', deckId: 'd2', nextReviewAt: NOW + 1 }),
+    ];
+    const counts = getDeckCounts(cards, NOW);
+    expect(counts.get('d1')).toEqual({ total: 3, due: 2 });
+    expect(counts.get('d2')).toEqual({ total: 1, due: 0 });
+    expect(counts.get('d3')).toBeUndefined();
   });
 });
