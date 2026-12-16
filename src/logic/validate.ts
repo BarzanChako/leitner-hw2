@@ -254,7 +254,7 @@ export function parseStoredData(raw: string | null): LoadResult {
   };
 }
 
-// ---------- import mode (JSON file): any problem rejects the whole file ----------
+// ---------- import mode (JSON file): a single problem rejects the whole file ----------
 
 function findDuplicate(values: readonly string[]): string | null {
   const seen = new Set<string>();
